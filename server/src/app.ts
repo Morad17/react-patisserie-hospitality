@@ -11,6 +11,7 @@ app.get("/api/health", (_req, res) => {
   res.json({ status: "ok" });
 });
 
+//Check for client errors
 app.use("/api", (_req, res) => {
   res.status(404).json({ error: "Not found" });
 });
