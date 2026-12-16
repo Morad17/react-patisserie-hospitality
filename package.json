@@ -5,7 +5,9 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "dev": "concurrently \"npm run dev -w server\" \"npm run dev -w client\""
+    "dev": "concurrently \"npm run dev -w server\" \"npm run dev -w client\"",
+    "build": "npm run build -w client && npm run build -w server",
+    "start": "npm run start -w server"
   },
   "keywords": [],
   "author": "",
@@ -17,6 +19,9 @@
     "server",
     "shared"
   ],
+  "engines": {
+    "node": ">=22"
+  },
   "devDependencies": {
     "concurrently": "^10.1.0"
   }
