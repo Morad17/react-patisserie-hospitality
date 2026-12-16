@@ -17,3 +17,11 @@ CLAUDE.md
 .DS_Store
 Thumbs.db
 *.log
+
+# Server
+server/src/generated
+
+# AI tool files added by prisma init
+.agents/
+.windsurf/
+skills-lock.json
