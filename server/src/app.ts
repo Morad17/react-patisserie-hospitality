@@ -1,10 +1,14 @@
-import { prisma } from "./db.js";
+import { toNodeHandler } from "better-auth/node";
 import express from "express";
 import path from "node:path";
+import { auth } from "./auth.js";
+import { prisma } from "./db.js";
 
 const clientDist = path.resolve(import.meta.dirname, "../../client/dist");
 
 export const app = express();
+
+app.all("/api/auth/{*splat}", toNodeHandler(auth));
 
 app.use(express.json());
 
