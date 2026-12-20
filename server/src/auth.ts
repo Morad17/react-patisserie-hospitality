@@ -5,4 +5,7 @@ import { prisma } from "./db.js";
 export const auth = betterAuth({
   database: prismaAdapter(prisma, { provider: "postgresql" }),
   emailAndPassword: { enabled: true, disableSignUp: true },
+  advanced: {
+    ipAddress: { ipAddressHeaders: ["x-real-ip"] },
+  },
 });
