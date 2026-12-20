@@ -2,7 +2,7 @@ import { toNodeHandler } from "better-auth/node";
 import express from "express";
 import path from "node:path";
 import { auth } from "./auth.js";
-import { prisma } from "./db.js";
+import { venuesRouter } from "./modules/venues/venues.routes.js";
 
 const clientDist = path.resolve(import.meta.dirname, "../../client/dist");
 
@@ -16,10 +16,7 @@ app.get("/api/health", (_req, res) => {
   res.json({ status: "ok" });
 });
 
-app.get("/api/venues", async (_req, res) => {
-  const venues = await prisma.venue.findMany({ orderBy: { name: "asc" } });
-  res.json(venues);
-});
+app.use("/api", venuesRouter);
 
 //Check for client errors
 app.use("/api", (_req, res) => {
