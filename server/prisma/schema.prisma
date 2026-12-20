@@ -14,8 +14,8 @@ datasource db {
 }
 
 enum VenueType {
-  BAKEHOUSE
-  SHOPFRONT
+  PATISSERIE
+  KIOSK
 }
 
 model Venue {

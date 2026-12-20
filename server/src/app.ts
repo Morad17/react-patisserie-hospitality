@@ -1,3 +1,4 @@
+import { prisma } from "./db.js";
 import express from "express";
 import path from "node:path";
 
@@ -9,6 +10,11 @@ app.use(express.json());
 
 app.get("/api/health", (_req, res) => {
   res.json({ status: "ok" });
+});
+
+app.get("/api/venues", async (_req, res) => {
+  const venues = await prisma.venue.findMany({ orderBy: { name: "asc" } });
+  res.json(venues);
 });
 
 //Check for client errors
