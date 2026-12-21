@@ -48,7 +48,7 @@ describe("Subiaco manager", () => {
     const response = await manager
       .get(`/api/venues/${subiaco}/members`)
       .expect(200);
-    expect(response.body).toHaveLength(3);
+    expect(response.body).toHaveLength(4);
   });
 
   it("gets 403 for another venue's members", async () => {

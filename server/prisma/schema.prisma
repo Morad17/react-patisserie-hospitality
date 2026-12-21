@@ -25,6 +25,7 @@ model Venue {
   type      VenueType
   createdAt DateTime  @default(now())
   members   VenueMember[]
+  staff     StaffProfile[]
   @@map("venues")
 }
 
@@ -39,6 +40,8 @@ model User {
   sessions      Session[]
   accounts      Account[]
   memberships   VenueMember[]
+  staffProfile  StaffProfile?
+  notifications Notification[]
   @@unique([email])
   @@map("user")
 }
@@ -108,4 +111,49 @@ model VenueMember {
   @@unique([userId, venueId])
   @@index([venueId])
   @@map("venue_members")
+}
+
+enum EmploymentType {
+  CASUAL
+  PART_TIME
+  FULL_TIME
+}
+
+enum JobRole {
+  PASTRY_CHEF
+  BAKER
+  BARISTA
+  FRONT_OF_HOUSE
+  STORE_MANAGER
+}
+
+model StaffProfile {
+  id                    String         @id @default(cuid())
+  userId                String         @unique
+  user                  User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  homeVenueId           String
+  homeVenue             Venue          @relation(fields: [homeVenueId], references: [id])
+  employmentType        EmploymentType
+  jobRoles              JobRole[]
+  phone                 String?
+  emergencyContactName  String?
+  emergencyContactPhone String?
+  createdAt             DateTime       @default(now())
+  updatedAt             DateTime       @updatedAt
+
+  @@index([homeVenueId])
+  @@map("staff_profiles")
+}
+
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  message   String
+  link      String?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, readAt])
+  @@map("notifications")
 }
