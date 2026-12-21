@@ -1,0 +1,92 @@
+@use "../../styles/variables" as *;
+
+.page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+}
+
+.card {
+  width: 100%;
+  max-width: 400px;
+  padding: 2rem;
+  background: $white;
+  border: 1px solid $border;
+  border-radius: $radius;
+}
+
+.title {
+  margin: 0;
+  color: $velvet;
+  font-size: 1.75rem;
+}
+
+.subtitle {
+  margin: 0.25rem 0 1.5rem;
+  color: $muted;
+}
+
+.form {
+  display: grid;
+  gap: 1rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.25rem;
+  font-weight: 600;
+
+  input {
+    padding: 0.625rem 0.75rem;
+    border: 1px solid $muted;
+    border-radius: $radius;
+  }
+}
+
+.error {
+  margin: 0;
+  color: $error;
+}
+
+.primary,
+.secondary {
+  padding: 0.625rem 1rem;
+  border: 1px solid $velvet;
+  border-radius: $radius;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: wait;
+  }
+}
+
+.primary {
+  background: $velvet;
+  color: $white;
+
+  &:hover:not(:disabled) {
+    background: $velvet-dark;
+  }
+}
+
+.secondary {
+  background: $white;
+  color: $velvet;
+
+  &:hover:not(:disabled) {
+    background: $cream;
+  }
+}
+
+.demoTitle {
+  margin: 2rem 0 0.75rem;
+  font-size: 1rem;
+}
+
+.demoButtons {
+  display: grid;
+  gap: 0.5rem;
+}
