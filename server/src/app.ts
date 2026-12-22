@@ -3,6 +3,8 @@ import express from "express";
 import path from "node:path";
 import { auth } from "./auth.js";
 import { venuesRouter } from "./modules/venues/venues.routes.js";
+import { notificationsRouter } from "./modules/notifications/notifications.routes.js";
+import { staffRouter } from "./modules/staff/staff.routes.js";
 
 const clientDist = path.resolve(import.meta.dirname, "../../client/dist");
 
@@ -17,6 +19,8 @@ app.get("/api/health", (_req, res) => {
 });
 
 app.use("/api", venuesRouter);
+app.use("/api", staffRouter);
+app.use("/api", notificationsRouter);
 
 //Check for client errors
 app.use("/api", (_req, res) => {
