@@ -24,8 +24,15 @@ export function StaffListPage() {
   });
 
   if (isPending) return <p>Loading staff...</p>;
-  if (error) return <p role="alert">{error.message}</p>;
 
+  if (error) {
+    return (
+      <>
+        <BackButton />
+        <p role="alert">{error.message}</p>
+      </>
+    );
+  }
   return (
     <>
       <BackButton />

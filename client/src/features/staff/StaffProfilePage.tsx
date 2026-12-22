@@ -29,9 +29,12 @@ export function StaffProfilePage() {
     const noProfile =
       error instanceof ApiError && error.status === 404 && isOwnProfile;
     return (
-      <p role="alert">
-        {noProfile ? "You don't have a staff profile." : error.message}
-      </p>
+      <>
+        <BackButton />
+        <p role="alert">
+          {noProfile ? "You don't have a staff profile." : error.message}
+        </p>
+      </>
     );
   }
 
