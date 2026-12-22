@@ -1,0 +1,124 @@
+@use "../../styles/variables" as *;
+
+.title {
+  margin: 0 0 1rem;
+  color: $velvet;
+}
+
+.card {
+  margin-bottom: 1rem;
+  padding: 1.25rem;
+  background: $white;
+  border: 1px solid $border;
+  border-radius: $radius;
+
+  h2 {
+    margin: 0 0 1rem;
+    font-size: 1.125rem;
+  }
+}
+
+.details {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.5rem 1.5rem;
+  margin: 0;
+
+  dt {
+    color: $muted;
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+.tableWrapper {
+  overflow-x: auto;
+  background: $white;
+  border: 1px solid $border;
+  border-radius: $radius;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: 0.75rem 1rem;
+    text-align: left;
+    border-bottom: 1px solid $border;
+  }
+
+  th {
+    color: $muted;
+    font-size: 0.875rem;
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  a {
+    color: $velvet;
+    font-weight: 600;
+  }
+}
+
+.form {
+  display: grid;
+  gap: 1rem;
+  max-width: 420px;
+}
+
+.field {
+  display: grid;
+  gap: 0.25rem;
+
+  label {
+    font-weight: 600;
+  }
+
+  input {
+    padding: 0.625rem 0.75rem;
+    border: 1px solid $muted;
+    border-radius: $radius;
+
+    &[aria-invalid="true"] {
+      border-color: $error;
+    }
+  }
+}
+
+.error {
+  margin: 0;
+  color: $error;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+
+  button {
+    padding: 0.625rem 1rem;
+    background: $velvet;
+    color: $white;
+    border: 1px solid $velvet;
+    border-radius: $radius;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  }
+}
+
+.saved {
+  margin: 0;
+  color: $muted;
+}

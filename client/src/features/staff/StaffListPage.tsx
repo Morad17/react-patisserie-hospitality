@@ -1,0 +1,64 @@
+import { employmentTypeLabels, jobRoleLabels } from "@velvet-cakes/shared";
+import { useQuery } from "@tanstack/react-query";
+import { Link, useParams } from "react-router";
+import { api } from "../../lib/api";
+import { useMe } from "../auth/useMe";
+import styles from "./Staff.module.scss";
+import type { StaffProfile } from "./staffApi";
+
+export function StaffListPage() {
+  const { venueId = "" } = useParams();
+  const { data: me } = useMe();
+  const venueName = me?.memberships.find(
+    (membership) => membership.venue.id === venueId,
+  )?.venue.name;
+
+  const {
+    data: staff,
+    isPending,
+    error,
+  } = useQuery({
+    queryKey: ["staff", venueId],
+    queryFn: () => api<StaffProfile[]>(`/venues/${venueId}/staff`),
+  });
+
+  if (isPending) return <p>Loading staff...</p>;
+  if (error) return <p role="alert">{error.message}</p>;
+
+  return (
+    <>
+      <h1 className={styles.title}>{venueName ?? "Venue"} staff</h1>
+
+      <div className={styles.tableWrapper}>
+        <table className={styles.table}>
+          <thead>
+            <tr>
+              <th scope="col">Name</th>
+              <th scope="col">Trained as</th>
+              <th scope="col">Employment</th>
+              <th scope="col">Phone</th>
+            </tr>
+          </thead>
+          <tbody>
+            {staff.map((person) => (
+              <tr key={person.id}>
+                <td>
+                  <Link to={`/staff/${person.user.id}`}>
+                    {person.user.name}
+                  </Link>
+                </td>
+                <td>
+                  {person.jobRoles
+                    .map((role) => jobRoleLabels[role])
+                    .join(", ")}
+                </td>
+                <td>{employmentTypeLabels[person.employmentType]}</td>
+                <td>{person.phone ?? "Not set"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
+  );
+}

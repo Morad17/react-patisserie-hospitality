@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { ApiError, api } from "../../lib/api";
 
 export type Role = "ADMIN" | "MANAGER" | "STAFF";
 
@@ -10,12 +11,12 @@ export type Me = {
 };
 
 async function fetchMe(): Promise<Me | null> {
-  const response = await fetch("/api/me");
-
-  if (response.status === 401) return null;
-  if (!response.ok) throw new Error("Could not load your account");
-
-  return response.json();
+  try {
+    return await api<Me>("/me");
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 401) return null;
+    throw error;
+  }
 }
 
 export function useMe() {

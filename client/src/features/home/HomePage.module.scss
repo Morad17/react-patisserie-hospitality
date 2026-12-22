@@ -1,31 +1,8 @@
 @use "../../styles/variables" as *;
 
-.page {
-  max-width: 800px;
-  margin: 0 auto;
-  padding: 1.5rem 1rem;
-}
-
-.header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-
-  h1 {
-    margin: 0;
-    color: $velvet;
-  }
-
-  button {
-    padding: 0.5rem 1rem;
-    background: $white;
-    color: $velvet;
-    border: 1px solid $velvet;
-    border-radius: $radius;
-    cursor: pointer;
-  }
+.title {
+  margin: 0 0 1rem;
+  color: $velvet;
 }
 
 .venues {
@@ -37,16 +14,27 @@
 
   li {
     display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     justify-content: space-between;
-    gap: 1rem;
+    gap: 0.5rem 1rem;
     padding: 1rem;
     background: $white;
     border: 1px solid $border;
     border-radius: $radius;
   }
 
-  span {
-    color: $muted;
-    text-transform: capitalize;
+  div {
+    display: grid;
   }
+
+  a {
+    color: $velvet;
+    font-weight: 600;
+  }
+}
+
+.role {
+  color: $muted;
+  text-transform: capitalize;
 }

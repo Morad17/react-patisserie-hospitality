@@ -24,3 +24,17 @@ export const contactDetailsSchema = z.object({
 });
 
 export type ContactDetails = z.infer<typeof contactDetailsSchema>;
+
+export const employmentTypeLabels: Record<EmploymentType, string> = {
+  CASUAL: "Casual",
+  PART_TIME: "Part-time",
+  FULL_TIME: "Full-time",
+};
+
+export const jobRoleLabels: Record<JobRole, string> = {
+  PASTRY_CHEF: "Pastry Chef",
+  BAKER: "Baker",
+  BARISTA: "Barista",
+  FRONT_OF_HOUSE: "Front of House",
+  STORE_MANAGER: "Store Manager",
+};
