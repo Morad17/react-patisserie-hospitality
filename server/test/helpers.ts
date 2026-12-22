@@ -19,3 +19,8 @@ export async function venueId(suburb: string) {
   const venue = await prisma.venue.findFirstOrThrow({ where: { suburb } });
   return venue.id;
 }
+
+export async function userId(email: string) {
+  const user = await prisma.user.findUniqueOrThrow({ where: { email } });
+  return user.id;
+}
