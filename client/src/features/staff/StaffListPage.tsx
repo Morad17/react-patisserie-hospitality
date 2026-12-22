@@ -4,6 +4,7 @@ import { Link, useParams } from "react-router";
 import { api } from "../../lib/api";
 import { useMe } from "../auth/useMe";
 import styles from "./Staff.module.scss";
+import { BackButton } from "../../components/BackButton";
 import type { StaffProfile } from "./staffApi";
 
 export function StaffListPage() {
@@ -27,8 +28,8 @@ export function StaffListPage() {
 
   return (
     <>
+      <BackButton />
       <h1 className={styles.title}>{venueName ?? "Venue"} staff</h1>
-
       <div className={styles.tableWrapper}>
         <table className={styles.table}>
           <thead>

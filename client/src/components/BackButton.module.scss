@@ -1,0 +1,19 @@
+@use "../styles/variables" as *;
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-bottom: 1rem;
+  padding: 0.375rem 0.75rem;
+  border: 1px solid $border;
+  border-radius: $radius;
+  background: $white;
+  color: $velvet;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    background: $cream;
+  }
+}

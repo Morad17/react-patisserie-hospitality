@@ -5,6 +5,8 @@ import { ApiError, api } from "../../lib/api";
 import { useMe } from "../auth/useMe";
 import { ContactDetailsForm } from "./ContactDetailsForm";
 import styles from "./Staff.module.scss";
+import { BackButton } from "../../components/BackButton";
+
 import type { StaffProfile } from "./staffApi";
 
 export function StaffProfilePage() {
@@ -35,8 +37,8 @@ export function StaffProfilePage() {
 
   return (
     <>
+      <BackButton />
       <h1 className={styles.title}>{profile.user.name}</h1>
-
       <section className={styles.card} aria-labelledby="work-heading">
         <h2 id="work-heading">Work</h2>
         <dl className={styles.details}>
