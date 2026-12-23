@@ -1,5 +1,11 @@
-import type { ContactDetails } from "@velvet-cakes/shared";
+import type {
+  ContactDetails,
+  NewStaff,
+  StaffDetails,
+} from "@velvet-cakes/shared";
+import { randomUUID } from "node:crypto";
 import { prisma } from "../../db.js";
+import type { Prisma } from "../../generated/prisma/client.js";
 
 const staffFields = {
   id: true,
@@ -10,33 +16,44 @@ const staffFields = {
   emergencyContactPhone: true,
   updatedAt: true,
   homeVenue: { select: { id: true, name: true } },
-  user: { select: { id: true, name: true, email: true } },
-} as const;
+  user: {
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      accounts: { where: { providerId: "credential" }, select: { id: true } },
+    },
+  },
+} satisfies Prisma.StaffProfileSelect;
 
-export function listStaffAtVenue(venueId: string) {
-  return prisma.staffProfile.findMany({
+type StaffRow = Prisma.StaffProfileGetPayload<{ select: typeof staffFields }>;
+
+// Swaps the list of login accounts for a simple yes/no: has this person set a password yet?
+function toStaff({ user: { accounts, ...user }, ...profile }: StaffRow) {
+  return { ...profile, user, hasPassword: accounts.length > 0 };
+}
+
+export async function listStaffAtVenue(venueId: string) {
+  const rows = await prisma.staffProfile.findMany({
     where: { homeVenueId: venueId },
     select: staffFields,
     orderBy: { user: { name: "asc" } },
   });
+
+  return rows.map(toStaff);
 }
 
-export function findProfile(userId: string) {
-  return prisma.staffProfile.findUnique({
+export async function findProfile(userId: string) {
+  const row = await prisma.staffProfile.findUnique({
     where: { userId },
     select: staffFields,
   });
+
+  return row ? toStaff(row) : null;
 }
 
-// You can view a profile if it's yours, you're an admin,
-// or you manage the venue it belongs to.
-export async function canViewProfile(
-  viewerId: string,
-  profileUserId: string,
-  homeVenueId: string,
-) {
-  if (viewerId === profileUserId) return true;
-
+// Admins can manage anyone. Managers can manage staff whose home venue they manage.
+export async function canManageStaff(viewerId: string, homeVenueId: string) {
   const membership = await prisma.venueMember.findFirst({
     where: {
       userId: viewerId,
@@ -47,6 +64,55 @@ export async function canViewProfile(
   return membership !== null;
 }
 
+// You can view a profile if it's yours, or if you can manage it.
+export async function canViewProfile(
+  viewerId: string,
+  profileUserId: string,
+  homeVenueId: string,
+) {
+  if (viewerId === profileUserId) return true;
+  return canManageStaff(viewerId, homeVenueId);
+}
+
+// Returns null if someone with that email already exists.
+export async function createStaff(venueId: string, input: NewStaff) {
+  const existing = await prisma.user.findUnique({
+    where: { email: input.email },
+  });
+  if (existing) return null;
+
+  const user = await prisma.user.create({
+    data: {
+      id: randomUUID(),
+      name: input.name,
+      email: input.email,
+      memberships: { create: { venueId, role: "STAFF" } },
+      staffProfile: {
+        create: {
+          homeVenueId: venueId,
+          employmentType: input.employmentType,
+          jobRoles: input.jobRoles,
+        },
+      },
+    },
+  });
+
+  return findProfile(user.id);
+}
+
+export async function updateStaffDetails(
+  userId: string,
+  details: StaffDetails,
+) {
+  const row = await prisma.staffProfile.update({
+    where: { userId },
+    data: details,
+    select: staffFields,
+  });
+
+  return toStaff(row);
+}
+
 // Saves the new contact details and tells the managers of the person's
 // home venue. Both happen in one transaction, so you never get one without the other.
 export async function updateContactDetails(
@@ -54,7 +120,7 @@ export async function updateContactDetails(
   details: ContactDetails,
 ) {
   return prisma.$transaction(async (tx) => {
-    const profile = await tx.staffProfile.update({
+    const row = await tx.staffProfile.update({
       where: { userId },
       data: details,
       select: staffFields,
@@ -62,7 +128,7 @@ export async function updateContactDetails(
 
     const managers = await tx.venueMember.findMany({
       where: {
-        venueId: profile.homeVenue.id,
+        venueId: row.homeVenue.id,
         role: "MANAGER",
         userId: { not: userId },
       },
@@ -72,11 +138,11 @@ export async function updateContactDetails(
     await tx.notification.createMany({
       data: managers.map((manager) => ({
         userId: manager.userId,
-        message: `${profile.user.name} updated their contact details`,
+        message: `${row.user.name} updated their contact details`,
         link: `/staff/${userId}`,
       })),
     });
 
-    return profile;
+    return toStaff(row);
   });
 }

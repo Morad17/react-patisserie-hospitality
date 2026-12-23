@@ -10,4 +10,10 @@ export type StaffProfile = {
   updatedAt: string;
   homeVenue: { id: string; name: string };
   user: { id: string; name: string; email: string };
+  hasPassword: boolean;
+};
+
+export type InviteResult = {
+  inviteLink: string;
+  emailSent: boolean;
 };

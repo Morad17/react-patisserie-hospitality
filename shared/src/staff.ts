@@ -38,3 +38,21 @@ export const jobRoleLabels: Record<JobRole, string> = {
   FRONT_OF_HOUSE: "Front of House",
   STORE_MANAGER: "Store Manager",
 };
+
+export const staffDetailsSchema = z.object({
+  employmentType: z.enum(employmentTypes, "Choose an employment type"),
+  jobRoles: z.array(z.enum(jobRoles)).min(1, "Choose at least one role"),
+});
+
+export type StaffDetails = z.infer<typeof staffDetailsSchema>;
+
+export const newStaffSchema = staffDetailsSchema.extend({
+  name: z.string().trim().min(1, "Enter a name").max(100),
+  email: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .pipe(z.email("Enter a valid email address")),
+});
+
+export type NewStaff = z.infer<typeof newStaffSchema>;

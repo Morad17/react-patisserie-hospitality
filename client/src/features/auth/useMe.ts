@@ -22,3 +22,13 @@ async function fetchMe(): Promise<Me | null> {
 export function useMe() {
   return useQuery({ queryKey: ["me"], queryFn: fetchMe });
 }
+
+// Only used to decide which buttons to show. The server checks every request itself.
+export function canManageVenue(me: Me | null | undefined, venueId: string) {
+  return (
+    me?.memberships.some(
+      ({ role, venue }) =>
+        role === "ADMIN" || (role === "MANAGER" && venue.id === venueId),
+    ) ?? false
+  );
+}

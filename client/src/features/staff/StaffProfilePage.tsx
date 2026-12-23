@@ -2,7 +2,9 @@ import { employmentTypeLabels, jobRoleLabels } from "@velvet-cakes/shared";
 import { useQuery } from "@tanstack/react-query";
 import { useParams } from "react-router";
 import { ApiError, api } from "../../lib/api";
-import { useMe } from "../auth/useMe";
+import { canManageVenue, useMe } from "../auth/useMe";
+import { PendingInvite } from "./PendingInvite";
+import { WorkDetailsForm } from "./WorkDetailsForm";
 import { ContactDetailsForm } from "./ContactDetailsForm";
 import styles from "./Staff.module.scss";
 import { BackButton } from "../../components/BackButton";
@@ -38,24 +40,39 @@ export function StaffProfilePage() {
     );
   }
 
+  // Managers edit work details; staff can only view their own
+  const canEdit = !isOwnProfile && canManageVenue(me, profile.homeVenue.id);
+
   return (
     <>
       <BackButton />
       <h1 className={styles.title}>{profile.user.name}</h1>
+      {!profile.hasPassword && canEdit && (
+        <section className={styles.card} aria-labelledby="invite-heading">
+          <h2 id="invite-heading">Invite pending</h2>
+          <PendingInvite profile={profile} />
+        </section>
+      )}
+
       <section className={styles.card} aria-labelledby="work-heading">
         <h2 id="work-heading">Work</h2>
         <dl className={styles.details}>
           <dt>Home venue</dt>
           <dd>{profile.homeVenue.name}</dd>
-          <dt>Employment</dt>
-          <dd>{employmentTypeLabels[profile.employmentType]}</dd>
-          <dt>Trained as</dt>
-          <dd>
-            {profile.jobRoles.map((role) => jobRoleLabels[role]).join(", ")}
-          </dd>
           <dt>Email</dt>
           <dd>{profile.user.email}</dd>
+          {!canEdit && (
+            <>
+              <dt>Employment</dt>
+              <dd>{employmentTypeLabels[profile.employmentType]}</dd>
+              <dt>Trained as</dt>
+              <dd>
+                {profile.jobRoles.map((role) => jobRoleLabels[role]).join(", ")}
+              </dd>
+            </>
+          )}
         </dl>
+        {canEdit && <WorkDetailsForm profile={profile} />}
       </section>
 
       <section className={styles.card} aria-labelledby="contact-heading">

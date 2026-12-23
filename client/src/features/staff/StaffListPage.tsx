@@ -1,10 +1,10 @@
 import { employmentTypeLabels, jobRoleLabels } from "@velvet-cakes/shared";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "react-router";
-import { api } from "../../lib/api";
-import { useMe } from "../auth/useMe";
-import styles from "./Staff.module.scss";
 import { BackButton } from "../../components/BackButton";
+import { api } from "../../lib/api";
+import { canManageVenue, useMe } from "../auth/useMe";
+import styles from "./Staff.module.scss";
 import type { StaffProfile } from "./staffApi";
 
 export function StaffListPage() {
@@ -33,10 +33,22 @@ export function StaffListPage() {
       </>
     );
   }
+
   return (
     <>
       <BackButton />
-      <h1 className={styles.title}>{venueName ?? "Venue"} staff</h1>
+      <div className={styles.titleRow}>
+        <h1 className={styles.title}>{venueName ?? "Venue"} staff</h1>
+        {canManageVenue(me, venueId) && (
+          <Link
+            to={`/venues/${venueId}/staff/new`}
+            className={styles.primaryLink}
+          >
+            Add staff
+          </Link>
+        )}
+      </div>
+
       <div className={styles.tableWrapper}>
         <table className={styles.table}>
           <thead>
@@ -54,6 +66,9 @@ export function StaffListPage() {
                   <Link to={`/staff/${person.user.id}`}>
                     {person.user.name}
                   </Link>
+                  {!person.hasPassword && (
+                    <span className={styles.pending}>Invite pending</span>
+                  )}
                 </td>
                 <td>
                   {person.jobRoles

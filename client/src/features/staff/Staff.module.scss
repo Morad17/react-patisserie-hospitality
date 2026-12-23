@@ -122,3 +122,136 @@
   margin: 0;
   color: $muted;
 }
+
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-bottom: 1rem;
+
+  .title {
+    margin: 0;
+  }
+}
+
+.primaryLink {
+  padding: 0.5rem 1rem;
+  border-radius: $radius;
+  background: $velvet;
+  color: $white;
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover {
+    background: $velvet-dark;
+  }
+}
+
+.pending {
+  display: inline-block;
+  margin-left: 0.5rem;
+  padding: 0 0.5rem;
+  border: 1px solid $border;
+  border-radius: 999px;
+  color: $muted;
+  font-size: 0.75rem;
+}
+
+.field select {
+  padding: 0.625rem 0.75rem;
+  border: 1px solid $muted;
+  border-radius: $radius;
+  background: $white;
+}
+
+.checkboxes {
+  display: grid;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  border: none;
+
+  legend {
+    margin-bottom: 0.25rem;
+    padding: 0;
+    font-weight: 600;
+  }
+
+  label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  input {
+    width: 1.125rem;
+    height: 1.125rem;
+    accent-color: $velvet;
+  }
+}
+
+.invite {
+  display: grid;
+  gap: 0.75rem;
+
+  p {
+    margin: 0;
+  }
+}
+
+.copyRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+
+  input {
+    flex: 1 1 260px;
+    min-width: 0;
+    padding: 0.625rem 0.75rem;
+    border: 1px solid $muted;
+    border-radius: $radius;
+    font-family: monospace;
+    font-size: 0.875rem;
+  }
+
+  button {
+    padding: 0.625rem 1rem;
+    border: 1px solid $velvet;
+    border-radius: $radius;
+    background: $velvet;
+    color: $white;
+    font-weight: 600;
+    cursor: pointer;
+  }
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+
+  a,
+  button {
+    padding: 0;
+    border: none;
+    background: none;
+    color: $velvet;
+    font: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+}
+
+// Read by screen readers but not shown on screen
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
