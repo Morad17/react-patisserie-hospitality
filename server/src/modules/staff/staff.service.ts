@@ -1,7 +1,8 @@
-import type {
-  ContactDetails,
-  NewStaff,
-  StaffDetails,
+import {
+  onboardingItemKeys,
+  type ContactDetails,
+  type NewStaff,
+  type StaffDetails,
 } from "@velvet-cakes/shared";
 import { randomUUID } from "node:crypto";
 import { prisma } from "../../db.js";
@@ -24,13 +25,29 @@ const staffFields = {
       accounts: { where: { providerId: "credential" }, select: { id: true } },
     },
   },
+  // How many checklist items are done. Only counts items that are still on the list.
+  _count: {
+    select: {
+      onboardingTasks: { where: { item: { in: [...onboardingItemKeys] } } },
+    },
+  },
 } satisfies Prisma.StaffProfileSelect;
 
 type StaffRow = Prisma.StaffProfileGetPayload<{ select: typeof staffFields }>;
 
-// Swaps the list of login accounts for a simple yes/no: has this person set a password yet?
-function toStaff({ user: { accounts, ...user }, ...profile }: StaffRow) {
-  return { ...profile, user, hasPassword: accounts.length > 0 };
+// Turns the database row into what the API sends: a yes/no for "has set a password"
+// instead of their login accounts, and a simple number for onboarding progress.
+function toStaff({
+  user: { accounts, ...user },
+  _count,
+  ...profile
+}: StaffRow) {
+  return {
+    ...profile,
+    user,
+    hasPassword: accounts.length > 0,
+    onboardingDone: _count.onboardingTasks,
+  };
 }
 
 export async function listStaffAtVenue(venueId: string) {

@@ -1,3 +1,4 @@
+import { onboardingItems } from "@velvet-cakes/shared";
 import { randomUUID } from "node:crypto";
 import { hashPassword } from "better-auth/crypto";
 import { prisma } from "../src/db.js";
@@ -175,6 +176,13 @@ const people: Person[] = [
     },
   },
 ];
+// Most seeded staff have finished onboarding. These people are part-way through,
+// so the demo has something to show. The number is how many items they've done.
+const onboardingInProgress: Record<string, number> = {
+  "priya@example.com": 3,
+  "noah@example.com": 5,
+  "ethan@example.com": 1,
+};
 
 async function seedVenues() {
   for (const venue of venues) {
@@ -228,11 +236,24 @@ async function seedPerson(person: Person) {
     });
     const profile = { ...person.profile, homeVenueId: homeVenue.id };
 
-    await prisma.staffProfile.upsert({
+    const staffProfile = await prisma.staffProfile.upsert({
       where: { userId: user.id },
       update: profile,
       create: { ...profile, userId: user.id },
     });
+
+    const itemsDone =
+      onboardingInProgress[person.email] ?? onboardingItems.length;
+
+    for (const { key } of onboardingItems.slice(0, itemsDone)) {
+      await prisma.onboardingTask.upsert({
+        where: {
+          staffProfileId_item: { staffProfileId: staffProfile.id, item: key },
+        },
+        update: {},
+        create: { staffProfileId: staffProfile.id, item: key },
+      });
+    }
   }
 }
 

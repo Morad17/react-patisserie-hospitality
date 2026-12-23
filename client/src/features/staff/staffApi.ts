@@ -11,6 +11,7 @@ export type StaffProfile = {
   homeVenue: { id: string; name: string };
   user: { id: string; name: string; email: string };
   hasPassword: boolean;
+  onboardingDone: number;
 };
 
 export type InviteResult = {

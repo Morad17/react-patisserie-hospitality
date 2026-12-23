@@ -6,6 +6,7 @@ import { venuesRouter } from "./modules/venues/venues.routes.js";
 import { notificationsRouter } from "./modules/notifications/notifications.routes.js";
 import { staffRouter } from "./modules/staff/staff.routes.js";
 import { invitesRouter } from "./modules/invites/invites.routes.js";
+import { onboardingRouter } from "./modules/onboarding/onboarding.routes.js";
 
 const clientDist = path.resolve(import.meta.dirname, "../../client/dist");
 
@@ -23,6 +24,7 @@ app.use("/api", venuesRouter);
 app.use("/api", staffRouter);
 app.use("/api", notificationsRouter);
 app.use("/api", invitesRouter);
+app.use("/api", onboardingRouter);
 
 //Check for client errors
 app.use("/api", (_req, res) => {

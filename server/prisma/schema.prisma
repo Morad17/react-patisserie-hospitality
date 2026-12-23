@@ -43,6 +43,7 @@ model User {
   staffProfile  StaffProfile?
   notifications Notification[]
   invites       Invite[]
+  completedOnboardingTasks OnboardingTask[] @relation("CompletedOnboarding")
   @@unique([email])
   @@map("user")
 }
@@ -139,6 +140,7 @@ model StaffProfile {
   phone                 String?
   emergencyContactName  String?
   emergencyContactPhone String?
+  onboardingTasks       OnboardingTask[]
   createdAt             DateTime       @default(now())
   updatedAt             DateTime       @updatedAt
 
@@ -170,4 +172,18 @@ model Invite {
 
   @@index([userId])
   @@map("invites")
+}
+
+// One row for each completed checklist item. No row means not done yet.
+model OnboardingTask {
+  id             String       @id @default(cuid())
+  staffProfileId String
+  staffProfile   StaffProfile @relation(fields: [staffProfileId], references: [id], onDelete: Cascade)
+  item           String
+  completedAt    DateTime     @default(now())
+  completedById  String?
+  completedBy    User?        @relation("CompletedOnboarding", fields: [completedById], references: [id], onDelete: SetNull)
+
+  @@unique([staffProfileId, item])
+  @@map("onboarding_tasks")
 }

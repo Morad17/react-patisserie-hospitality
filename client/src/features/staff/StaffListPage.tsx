@@ -1,4 +1,8 @@
-import { employmentTypeLabels, jobRoleLabels } from "@velvet-cakes/shared";
+import {
+  employmentTypeLabels,
+  jobRoleLabels,
+  onboardingItems,
+} from "@velvet-cakes/shared";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "react-router";
 import { BackButton } from "../../components/BackButton";
@@ -57,6 +61,7 @@ export function StaffListPage() {
               <th scope="col">Trained as</th>
               <th scope="col">Employment</th>
               <th scope="col">Phone</th>
+              <th scope="col">Onboarding</th>
             </tr>
           </thead>
           <tbody>
@@ -77,6 +82,11 @@ export function StaffListPage() {
                 </td>
                 <td>{employmentTypeLabels[person.employmentType]}</td>
                 <td>{person.phone ?? "Not set"}</td>
+                <td>
+                  {person.onboardingDone === onboardingItems.length
+                    ? "Complete"
+                    : `${person.onboardingDone} of ${onboardingItems.length}`}
+                </td>
               </tr>
             ))}
           </tbody>

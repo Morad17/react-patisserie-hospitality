@@ -8,6 +8,7 @@ import { WorkDetailsForm } from "./WorkDetailsForm";
 import { ContactDetailsForm } from "./ContactDetailsForm";
 import styles from "./Staff.module.scss";
 import { BackButton } from "../../components/BackButton";
+import { OnboardingChecklist } from "./OnboardingChecklist";
 
 import type { StaffProfile } from "./staffApi";
 
@@ -89,6 +90,11 @@ export function StaffProfilePage() {
             <dd>{profile.emergencyContactPhone ?? "Not set"}</dd>
           </dl>
         )}
+      </section>
+
+      <section className={styles.card} aria-labelledby="onboarding-heading">
+        <h2 id="onboarding-heading">Onboarding</h2>
+        <OnboardingChecklist profile={profile} canEdit={canEdit} />
       </section>
     </>
   );
