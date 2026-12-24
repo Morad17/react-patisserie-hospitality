@@ -2,14 +2,14 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { jobRoleLabels, jobRoles, type ShiftInput } from "@velvet-cakes/shared";
 import { useEffect, useRef } from "react";
-import { useForm } from "react-hook-form";
-import { z } from "zod";
+import { useForm, useWatch } from "react-hook-form";
 import { api } from "../../lib/api";
 import formStyles from "../staff/Staff.module.scss";
 import type { StaffProfile } from "../staff/staffApi";
 import { perthDate, perthTime, toPerthIso } from "./dates";
 import styles from "./Roster.module.scss";
 import type { Editing, Shift } from "./rosterApi";
+import z from "zod";
 
 // The form uses a date and two times, which is easier to fill in than two full timestamps.
 // On submit they're turned into the API's ShiftInput.
@@ -43,7 +43,7 @@ export function ShiftDialog({ venueId, staff, editing, onClose }: Props) {
   const {
     register,
     handleSubmit,
-    watch,
+    control,
     setValue,
     getValues,
     formState: { errors },
@@ -73,7 +73,7 @@ export function ShiftDialog({ venueId, staff, editing, onClose }: Props) {
   }, []);
 
   // Only offer the roles the chosen person is trained for
-  const userId = watch("userId");
+  const userId = useWatch({ control, name: "userId" });
   const person = staff.find((profile) => profile.user.id === userId);
   const roleOptions = person?.jobRoles ?? [];
 
