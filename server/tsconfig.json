@@ -8,6 +8,6 @@
     "strict": true,
     "skipLibCheck": true
   },
-  "include": ["src"],
+  "include": ["src", "../client/src/features/roster"],
   "exclude": ["src/**/*.test.ts"]
 }

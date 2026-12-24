@@ -8,6 +8,7 @@ import { StaffListPage } from "./features/staff/StaffListPage";
 import { StaffProfilePage } from "./features/staff/StaffProfilePage";
 import { InvitePage } from "./features/invites/InvitePage";
 import { AddStaffPage } from "./features/staff/AddStaffPage";
+import { RosterPage } from "./features/roster/RosterPage";
 
 function App() {
   return (
@@ -15,6 +16,7 @@ function App() {
       <Route path="/login" element={<LoginPage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/invite/:token" element={<InvitePage />} />
+      <Route path="/venues/:venueId/roster" element={<RosterPage />} />
       <Route element={<ProtectedRoute />}>
         <Route element={<Layout />}>
           <Route path="/" element={<HomePage />} />

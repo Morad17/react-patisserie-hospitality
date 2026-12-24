@@ -1,0 +1,172 @@
+@use "../../styles/variables" as *;
+
+.title {
+  margin: 0 0 1rem;
+  color: $velvet;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.weekLabel {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.linkButton {
+  background: none;
+  color: $velvet;
+  border: none;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+
+  li {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.875rem;
+  }
+}
+
+.gridWrapper {
+  overflow-x: auto;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(150px, 1fr));
+  gap: 0.5rem;
+  min-width: 1050px;
+}
+
+.day {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  background: $white;
+  border: 1px solid $border;
+  border-radius: $radius;
+
+  h3 {
+    margin: 0;
+    font-size: 0.95rem;
+  }
+}
+
+.shifts {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// Shift cards and the legend share this. The colour comes from data-role.
+.shift {
+  display: grid;
+  gap: 0.125rem;
+  width: 100%;
+  padding: 0.5rem;
+  color: $ink;
+  text-align: left;
+  font: inherit;
+  font-size: 0.875rem;
+  background: var(--role-bg);
+  border: none;
+  border-left: 4px solid var(--role-accent);
+  border-radius: 4px;
+
+  &:is(button) {
+    cursor: pointer;
+
+    &:hover {
+      filter: brightness(0.96);
+    }
+  }
+
+  &[data-role="PASTRY_CHEF"] {
+    --role-bg: #f6dfe6;
+    --role-accent: #a3385c;
+  }
+  &[data-role="BAKER"] {
+    --role-bg: #f5e6cf;
+    --role-accent: #a8691b;
+  }
+  &[data-role="BARISTA"] {
+    --role-bg: #e3ecd9;
+    --role-accent: #4f7a2a;
+  }
+  &[data-role="FRONT_OF_HOUSE"] {
+    --role-bg: #dde8f3;
+    --role-accent: #2f6390;
+  }
+  &[data-role="STORE_MANAGER"] {
+    --role-bg: #e8e0f2;
+    --role-accent: #5f3f8f;
+  }
+}
+
+.addShift {
+  margin-top: auto;
+  padding: 0.375rem;
+  color: $velvet;
+  font: inherit;
+  font-size: 0.875rem;
+  background: none;
+  border: 1px dashed $border;
+  border-radius: 4px;
+  cursor: pointer;
+
+  &:hover {
+    border-color: $velvet;
+  }
+}
+
+.dialog {
+  width: min(28rem, calc(100vw - 2rem));
+  padding: 1.5rem;
+  border: none;
+  border-radius: $radius;
+
+  &::backdrop {
+    background: rgb(43 26 32 / 0.5);
+  }
+
+  h2 {
+    margin: 0 0 1rem;
+    color: $velvet;
+  }
+}
+
+.times {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.dialogActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.deleteButton {
+  margin-right: auto;
+  color: $error;
+  background: none;
+  border: 1px solid $error;
+}

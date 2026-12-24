@@ -26,6 +26,7 @@ model Venue {
   createdAt DateTime  @default(now())
   members   VenueMember[]
   staff     StaffProfile[]
+  shifts    Shift[]
   @@map("venues")
 }
 
@@ -44,6 +45,7 @@ model User {
   notifications Notification[]
   invites       Invite[]
   completedOnboardingTasks OnboardingTask[] @relation("CompletedOnboarding")
+  shifts        Shift[]
   @@unique([email])
   @@map("user")
 }
@@ -186,4 +188,22 @@ model OnboardingTask {
 
   @@unique([staffProfileId, item])
   @@map("onboarding_tasks")
+}
+
+model Shift {
+  id          String    @id @default(cuid())
+  venueId     String
+  venue       Venue     @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role        JobRole
+  startsAt    DateTime
+  endsAt      DateTime
+  publishedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([venueId, startsAt])
+  @@index([userId, startsAt])
+  @@map("shifts")
 }
