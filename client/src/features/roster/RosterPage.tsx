@@ -1,10 +1,11 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   findRosterWarnings,
   jobRoleLabels,
   jobRoles,
   rosterTotals,
   weekSchema,
+  type ShiftInput,
 } from "@velvet-cakes/shared";
 import { useState } from "react";
 import { useParams, useSearchParams } from "react-router";
@@ -12,9 +13,16 @@ import { BackButton } from "../../components/BackButton";
 import { api } from "../../lib/api";
 import { useMe } from "../auth/useMe";
 import type { StaffProfile } from "../staff/staffApi";
-import { addDays, currentWeek, formatDay, perthDate, perthTime } from "./dates";
+import {
+  addDays,
+  currentWeek,
+  formatDay,
+  perthTime,
+  toPerthIso,
+} from "./dates";
 import styles from "./Roster.module.scss";
 import type { Editing, Shift } from "./rosterApi";
+import { RosterGrid } from "./RosterGrid";
 import { ShiftDialog } from "./ShiftDialog";
 
 const hoursFormat = new Intl.NumberFormat("en-AU", {
@@ -25,22 +33,34 @@ const moneyFormat = new Intl.NumberFormat("en-AU", {
   currency: "AUD",
 });
 
+// The same shift, with the same times, on a different day
+function movedTo(shift: Shift, date: string): ShiftInput {
+  return {
+    userId: shift.user.id,
+    role: shift.role,
+    startsAt: toPerthIso(date, perthTime(shift.startsAt)),
+    endsAt: toPerthIso(date, perthTime(shift.endsAt)),
+  };
+}
+
 export function RosterPage() {
   const { venueId = "" } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
   const [editing, setEditing] = useState<Editing | null>(null);
+  const queryClient = useQueryClient();
   const { data: me } = useMe();
 
   // Use the week in the URL if it's a valid Monday, otherwise this week
   const requested = weekSchema.safeParse(searchParams.get("week"));
   const week = requested.success ? requested.data : currentWeek();
   const days = Array.from({ length: 7 }, (_, index) => addDays(week, index));
+  const rosterKey = ["roster", venueId, week];
 
   const venueName = me?.memberships.find(({ venue }) => venue.id === venueId)
     ?.venue.name;
 
   const roster = useQuery({
-    queryKey: ["roster", venueId, week],
+    queryKey: rosterKey,
     queryFn: () => api<Shift[]>(`/venues/${venueId}/roster?week=${week}`),
   });
 
@@ -49,11 +69,41 @@ export function RosterPage() {
     queryFn: () => api<StaffProfile[]>(`/venues/${venueId}/staff`),
   });
 
+  const move = useMutation({
+    mutationFn: ({ shift, date }: { shift: Shift; date: string }) =>
+      api<Shift>(`/venues/${venueId}/shifts/${shift.id}`, {
+        method: "PUT",
+        body: movedTo(shift, date),
+      }),
+
+    // Move the card straight away, and remember the old roster in case the server says no
+    onMutate: async ({ shift, date }) => {
+      await queryClient.cancelQueries({ queryKey: rosterKey });
+      const previous = queryClient.getQueryData<Shift[]>(rosterKey);
+      const { startsAt, endsAt } = movedTo(shift, date);
+
+      queryClient.setQueryData<Shift[]>(rosterKey, (list) =>
+        list?.map((item) =>
+          item.id === shift.id ? { ...item, startsAt, endsAt } : item,
+        ),
+      );
+
+      return { previous };
+    },
+
+    onError: (_error, _variables, context) => {
+      queryClient.setQueryData(rosterKey, context?.previous);
+    },
+
+    // Either way, fetch the real roster so the screen matches the database
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: ["roster", venueId] }),
+  });
+
   // Worked out from the shifts on every render, so they update the moment a shift changes
   const shifts = roster.data ?? [];
   const warnings = findRosterWarnings(shifts);
   const totals = rosterTotals(shifts);
-  const doubleBooked = new Set(warnings.flatMap((warning) => warning.shiftIds));
 
   function goToWeek(nextWeek: string) {
     setSearchParams({ week: nextWeek });
@@ -121,72 +171,28 @@ export function RosterPage() {
         </section>
       )}
 
+      {move.isError && (
+        <p role="alert" className={styles.moveError}>
+          Couldn't move that shift: {move.error.message}
+        </p>
+      )}
+
+      <p className={styles.note}>
+        Drag a shift by its ⠿ handle to move it to another day. With a keyboard,
+        focus the handle, press Space, use the arrow keys, then press Space
+        again.
+      </p>
+
       {roster.isPending ? (
         <p>Loading roster...</p>
       ) : (
-        <div className={styles.gridWrapper}>
-          <div className={styles.grid}>
-            {days.map((date) => {
-              const dayShifts = roster.data.filter(
-                (shift) => perthDate(shift.startsAt) === date,
-              );
-
-              return (
-                <section
-                  key={date}
-                  className={styles.day}
-                  aria-labelledby={`day-${date}`}
-                >
-                  <h3 id={`day-${date}`}>{formatDay(date)}</h3>
-                  {warnings
-                    .filter(
-                      (warning) =>
-                        warning.date === date && warning.shiftIds.length === 0,
-                    )
-                    .map((warning) => (
-                      <p key={warning.kind} className={styles.dayWarning}>
-                        ⚠ {warning.message}
-                      </p>
-                    ))}
-                  <ul className={styles.shifts}>
-                    {dayShifts.map((shift) => (
-                      <li key={shift.id}>
-                        <button
-                          type="button"
-                          className={styles.shift}
-                          data-role={shift.role}
-                          data-warning={doubleBooked.has(shift.id) || undefined}
-                          onClick={() => setEditing({ shift })}
-                        >
-                          <strong>{shift.user.name}</strong>
-                          <span>
-                            {perthTime(shift.startsAt)}–
-                            {perthTime(shift.endsAt)}
-                          </span>
-                          <span>{jobRoleLabels[shift.role]}</span>
-                          {doubleBooked.has(shift.id) && (
-                            <span className={styles.shiftWarning}>
-                              ⚠ Double booked
-                            </span>
-                          )}
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-
-                  <button
-                    type="button"
-                    className={styles.addShift}
-                    onClick={() => setEditing({ date })}
-                    aria-label={`Add shift on ${formatDay(date)}`}
-                  >
-                    + Add shift
-                  </button>
-                </section>
-              );
-            })}
-          </div>
-        </div>
+        <RosterGrid
+          days={days}
+          shifts={shifts}
+          warnings={warnings}
+          onEdit={setEditing}
+          onMove={(shift, date) => move.mutate({ shift, date })}
+        />
       )}
 
       {totals.people.length > 0 && (

@@ -64,6 +64,11 @@
     margin: 0;
     font-size: 0.95rem;
   }
+  // Highlights the day a shift is being dragged over
+  &[data-over] {
+    outline: 2px dashed $velvet;
+    outline-offset: -2px;
+  }
 }
 
 .shifts {
@@ -198,9 +203,82 @@
   border-radius: 4px;
 }
 
-.shift[data-warning] {
-  outline: 2px solid #e0a43a;
-  outline-offset: -2px;
+// Shift cards, the drag overlay and the legend share this. The colour comes from data-role.
+.shift {
+  position: relative;
+  display: grid;
+  gap: 0.125rem;
+  padding: 0.5rem;
+  color: $ink;
+  font-size: 0.875rem;
+  background: var(--role-bg);
+  border-left: 4px solid var(--role-accent);
+  border-radius: 4px;
+
+  &[data-role="PASTRY_CHEF"] {
+    --role-bg: #f6dfe6;
+    --role-accent: #a3385c;
+  }
+  &[data-role="BAKER"] {
+    --role-bg: #f5e6cf;
+    --role-accent: #a8691b;
+  }
+  &[data-role="BARISTA"] {
+    --role-bg: #e3ecd9;
+    --role-accent: #4f7a2a;
+  }
+  &[data-role="FRONT_OF_HOUSE"] {
+    --role-bg: #dde8f3;
+    --role-accent: #2f6390;
+  }
+  &[data-role="STORE_MANAGER"] {
+    --role-bg: #e8e0f2;
+    --role-accent: #5f3f8f;
+  }
+
+  // The original card fades while its copy is being dragged
+  &[data-dragging] {
+    opacity: 0.4;
+  }
+
+  &[data-overlay] {
+    box-shadow: 0 8px 20px rgb(43 26 32 / 0.25);
+    cursor: grabbing;
+  }
+}
+
+.editButton {
+  display: grid;
+  gap: 0.125rem;
+  width: 100%;
+  padding: 0 1.5rem 0 0; // leaves room for the drag handle
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.dragHandle {
+  position: absolute;
+  top: 0.25rem;
+  right: 0.25rem;
+  padding: 0.125rem 0.25rem;
+  color: $muted;
+  font-size: 1rem;
+  line-height: 1;
+  background: none;
+  border: none;
+  border-radius: 4px;
+  cursor: grab;
+  touch-action: none; // lets a finger drag the shift instead of scrolling the page
+
+  &:hover,
+  &:focus-visible {
+    color: $ink;
+    background: rgb(255 255 255 / 0.6);
+  }
 }
 
 .shiftWarning {
@@ -252,4 +330,9 @@
   margin: 0.75rem 0 0;
   color: $muted;
   font-size: 0.875rem;
+}
+
+.moveError {
+  color: $error;
+  font-weight: 600;
 }
