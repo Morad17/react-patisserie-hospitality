@@ -1,12 +1,10 @@
-import type { JobRole } from "@velvet-cakes/shared";
+import type { RosterShift } from "@velvet-cakes/shared";
 
-export type Shift = {
-  id: string;
-  role: JobRole;
+// The API sends dates as strings, and the roster also knows whether a shift is published
+export type Shift = RosterShift & {
   startsAt: string;
   endsAt: string;
   publishedAt: string | null;
-  user: { id: string; name: string };
 };
 
 // What the dialog is doing: editing an existing shift, or adding one on a given day

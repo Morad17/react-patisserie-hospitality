@@ -167,4 +167,31 @@ describe("managing shifts", () => {
       .delete(`/api/venues/${subiacoId}/shifts/${belmontShift.id}`)
       .expect(404);
   });
+
+  it("says whether each person is food safety trained", async () => {
+    const manager = await loginAs("manager@example.com");
+    const thursday = {
+      startsAt: "2027-03-04T07:00:00+08:00",
+      endsAt: "2027-03-04T15:00:00+08:00",
+    };
+
+    await manager
+      .post(`/api/venues/${subiacoId}/shifts`)
+      .send(shift(thursday))
+      .expect(201);
+    await manager
+      .post(`/api/venues/${subiacoId}/shifts`)
+      .send(shift({ ...thursday, userId: priyaId, role: "PASTRY_CHEF" }))
+      .expect(201);
+
+    const roster = await manager
+      .get(`/api/venues/${subiacoId}/roster?week=${WEEK}`)
+      .expect(200);
+    const trainedFor = (id: string) =>
+      roster.body.find((s: { user: { id: string } }) => s.user.id === id).user
+        .foodSafetyTrained;
+
+    expect(trainedFor(baristaId)).toBe(true); // finished all onboarding in the seed
+    expect(trainedFor(priyaId)).toBe(false); // only done the first 3 items
+  });
 });

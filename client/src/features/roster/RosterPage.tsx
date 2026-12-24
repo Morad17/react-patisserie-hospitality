@@ -1,5 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
-import { jobRoleLabels, jobRoles, weekSchema } from "@velvet-cakes/shared";
+import {
+  findRosterWarnings,
+  jobRoleLabels,
+  jobRoles,
+  rosterTotals,
+  weekSchema,
+} from "@velvet-cakes/shared";
 import { useState } from "react";
 import { useParams, useSearchParams } from "react-router";
 import { BackButton } from "../../components/BackButton";
@@ -10,6 +16,14 @@ import { addDays, currentWeek, formatDay, perthDate, perthTime } from "./dates";
 import styles from "./Roster.module.scss";
 import type { Editing, Shift } from "./rosterApi";
 import { ShiftDialog } from "./ShiftDialog";
+
+const hoursFormat = new Intl.NumberFormat("en-AU", {
+  maximumFractionDigits: 2,
+});
+const moneyFormat = new Intl.NumberFormat("en-AU", {
+  style: "currency",
+  currency: "AUD",
+});
 
 export function RosterPage() {
   const { venueId = "" } = useParams();
@@ -34,6 +48,12 @@ export function RosterPage() {
     queryKey: ["staff", venueId],
     queryFn: () => api<StaffProfile[]>(`/venues/${venueId}/staff`),
   });
+
+  // Worked out from the shifts on every render, so they update the moment a shift changes
+  const shifts = roster.data ?? [];
+  const warnings = findRosterWarnings(shifts);
+  const totals = rosterTotals(shifts);
+  const doubleBooked = new Set(warnings.flatMap((warning) => warning.shiftIds));
 
   function goToWeek(nextWeek: string) {
     setSearchParams({ week: nextWeek });
@@ -84,6 +104,23 @@ export function RosterPage() {
         ))}
       </ul>
 
+      {warnings.length > 0 && (
+        <section className={styles.warnings} aria-labelledby="warnings-heading">
+          <h2 id="warnings-heading">
+            {warnings.length} {warnings.length === 1 ? "warning" : "warnings"}
+          </h2>
+          <ul>
+            {warnings.map((warning) => (
+              <li
+                key={`${warning.kind}-${warning.date}-${warning.shiftIds.join("-")}`}
+              >
+                <strong>{formatDay(warning.date)}:</strong> {warning.message}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {roster.isPending ? (
         <p>Loading roster...</p>
       ) : (
@@ -101,7 +138,16 @@ export function RosterPage() {
                   aria-labelledby={`day-${date}`}
                 >
                   <h3 id={`day-${date}`}>{formatDay(date)}</h3>
-
+                  {warnings
+                    .filter(
+                      (warning) =>
+                        warning.date === date && warning.shiftIds.length === 0,
+                    )
+                    .map((warning) => (
+                      <p key={warning.kind} className={styles.dayWarning}>
+                        ⚠ {warning.message}
+                      </p>
+                    ))}
                   <ul className={styles.shifts}>
                     {dayShifts.map((shift) => (
                       <li key={shift.id}>
@@ -109,6 +155,7 @@ export function RosterPage() {
                           type="button"
                           className={styles.shift}
                           data-role={shift.role}
+                          data-warning={doubleBooked.has(shift.id) || undefined}
                           onClick={() => setEditing({ shift })}
                         >
                           <strong>{shift.user.name}</strong>
@@ -117,6 +164,11 @@ export function RosterPage() {
                             {perthTime(shift.endsAt)}
                           </span>
                           <span>{jobRoleLabels[shift.role]}</span>
+                          {doubleBooked.has(shift.id) && (
+                            <span className={styles.shiftWarning}>
+                              ⚠ Double booked
+                            </span>
+                          )}
                         </button>
                       </li>
                     ))}
@@ -135,6 +187,41 @@ export function RosterPage() {
             })}
           </div>
         </div>
+      )}
+
+      {totals.people.length > 0 && (
+        <section className={styles.totals} aria-labelledby="totals-heading">
+          <h2 id="totals-heading">Hours and estimated wages</h2>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Staff member</th>
+                <th scope="col">Hours</th>
+                <th scope="col">Estimated wages</th>
+              </tr>
+            </thead>
+            <tbody>
+              {totals.people.map((person) => (
+                <tr key={person.userId}>
+                  <th scope="row">{person.name}</th>
+                  <td>{hoursFormat.format(person.hours)}</td>
+                  <td>{moneyFormat.format(person.cost)}</td>
+                </tr>
+              ))}
+            </tbody>
+            <tfoot>
+              <tr>
+                <th scope="row">Total</th>
+                <td>{hoursFormat.format(totals.hours)}</td>
+                <td>{moneyFormat.format(totals.cost)}</td>
+              </tr>
+            </tfoot>
+          </table>
+          <p className={styles.note}>
+            Estimate based on each role's base hourly rate. Doesn't include
+            penalty rates.
+          </p>
+        </section>
       )}
 
       {editing && staff.data && (
