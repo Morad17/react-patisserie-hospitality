@@ -56,3 +56,5 @@ export function shiftHours(startsAt: string | Date, endsAt: string | Date) {
     (60 * 60 * 1000)
   );
 }
+
+export const weekBodySchema = z.object({ week: weekSchema });

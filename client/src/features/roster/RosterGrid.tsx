@@ -184,6 +184,7 @@ function ShiftCard({ shift, doubleBooked, onEdit }: ShiftCardProps) {
       data-role={shift.role}
       data-warning={doubleBooked || undefined}
       data-dragging={isDragging || undefined}
+      data-draft={!shift.publishedAt || undefined}
     >
       <button
         type="button"
@@ -220,6 +221,8 @@ function ShiftDetails({
         {perthTime(shift.startsAt)}–{perthTime(shift.endsAt)}
       </span>
       <span>{jobRoleLabels[shift.role]}</span>
+      <span>{jobRoleLabels[shift.role]}</span>
+      {!shift.publishedAt && <span className={styles.draftLabel}>Draft</span>}
       {doubleBooked && (
         <span className={styles.shiftWarning}>⚠ Double booked</span>
       )}

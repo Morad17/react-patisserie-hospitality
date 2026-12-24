@@ -90,11 +90,111 @@ export async function findShift(venueId: string, shiftId: string) {
 export async function updateShift(shiftId: string, input: ShiftInput) {
   return prisma.shift.update({
     where: { id: shiftId },
-    data: input,
+    data: { ...input, publishedAt: null }, // any change needs publishing again
     select: shiftFields,
   });
 }
 
 export async function deleteShift(shiftId: string) {
   await prisma.shift.delete({ where: { id: shiftId } });
+}
+
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+
+const weekLabel = new Intl.DateTimeFormat("en-AU", {
+  day: "numeric",
+  month: "long",
+  timeZone: "UTC",
+});
+
+// Copies last week's shifts into an empty week, as drafts
+export async function copyPreviousWeek(venueId: string, week: string) {
+  const { start, end } = weekRange(week);
+
+  const existing = await prisma.shift.count({
+    where: { venueId, startsAt: { gte: start, lt: end } },
+  });
+
+  if (existing > 0) {
+    return {
+      error: "This week already has shifts, so nothing was copied",
+    } as const;
+  }
+
+  const previous = await prisma.shift.findMany({
+    where: {
+      venueId,
+      startsAt: { gte: new Date(start.getTime() - WEEK_MS), lt: start },
+    },
+    select: {
+      userId: true,
+      role: true,
+      startsAt: true,
+      endsAt: true,
+      user: {
+        select: {
+          staffProfile: { select: { homeVenueId: true, jobRoles: true } },
+        },
+      },
+    },
+  });
+
+  // Skip anyone who has left this venue or is no longer trained for that role
+  const copyable = previous.filter(
+    ({ role, user: { staffProfile } }) =>
+      staffProfile?.homeVenueId === venueId &&
+      staffProfile.jobRoles.includes(role),
+  );
+
+  await prisma.shift.createMany({
+    data: copyable.map((shift) => ({
+      venueId,
+      userId: shift.userId,
+      role: shift.role,
+      startsAt: new Date(shift.startsAt.getTime() + WEEK_MS),
+      endsAt: new Date(shift.endsAt.getTime() + WEEK_MS),
+    })),
+  });
+
+  return {
+    copied: copyable.length,
+    skipped: previous.length - copyable.length,
+  };
+}
+
+// Publishes the week's drafts and tells each person with a newly published shift
+export async function publishWeek(venueId: string, week: string) {
+  const { start, end } = weekRange(week);
+
+  const drafts = await prisma.shift.findMany({
+    where: { venueId, startsAt: { gte: start, lt: end }, publishedAt: null },
+    select: { id: true, userId: true },
+  });
+
+  if (drafts.length === 0) return { published: 0 };
+
+  const venue = await prisma.venue.findUniqueOrThrow({
+    where: { id: venueId },
+    select: { name: true },
+  });
+
+  const userIds = [...new Set(drafts.map((shift) => shift.userId))];
+  const label = weekLabel.format(new Date(`${week}T00:00:00Z`));
+
+  // Both happen, or neither does
+  await prisma.$transaction([
+    prisma.shift.updateMany({
+      where: { id: { in: drafts.map((shift) => shift.id) } },
+      data: { publishedAt: new Date() },
+    }),
+    prisma.notification.createMany({
+      data: userIds.map((userId) => ({
+        userId,
+        message: `Your shifts at ${venue.name} for the week of ${label} have been published`,
+        link: "/my-shifts",
+      })),
+    }),
+  ]);
+
+  return { published: drafts.length };
 }

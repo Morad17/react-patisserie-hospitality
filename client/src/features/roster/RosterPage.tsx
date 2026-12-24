@@ -84,7 +84,9 @@ export function RosterPage() {
 
       queryClient.setQueryData<Shift[]>(rosterKey, (list) =>
         list?.map((item) =>
-          item.id === shift.id ? { ...item, startsAt, endsAt } : item,
+          item.id === shift.id
+            ? { ...item, startsAt, endsAt, publishedAt: null }
+            : item,
         ),
       );
 
@@ -100,12 +102,54 @@ export function RosterPage() {
       queryClient.invalidateQueries({ queryKey: ["roster", venueId] }),
   });
 
+  const refreshRoster = () =>
+    queryClient.invalidateQueries({ queryKey: ["roster", venueId] });
+
+  const copyPrevious = useMutation({
+    mutationFn: () =>
+      api<{ copied: number; skipped: number }>(
+        `/venues/${venueId}/roster/copy-previous`,
+        {
+          method: "POST",
+          body: { week },
+        },
+      ),
+    onSuccess: refreshRoster,
+  });
+
+  const publish = useMutation({
+    mutationFn: () =>
+      api<{ published: number }>(`/venues/${venueId}/roster/publish`, {
+        method: "POST",
+        body: { week },
+      }),
+    onSuccess: refreshRoster,
+  });
+
   // Worked out from the shifts on every render, so they update the moment a shift changes
   const shifts = roster.data ?? [];
   const warnings = findRosterWarnings(shifts);
   const totals = rosterTotals(shifts);
 
+  const draftCount = shifts.filter((shift) => !shift.publishedAt).length;
+
+  function confirmPublish() {
+    const warningText = warnings.length
+      ? ` There ${warnings.length === 1 ? "is 1 warning" : `are ${warnings.length} warnings`} on this roster.`
+      : "";
+
+    if (
+      window.confirm(
+        `Publish ${draftCount} shifts? Staff will be notified.${warningText}`,
+      )
+    ) {
+      publish.mutate();
+    }
+  }
+
   function goToWeek(nextWeek: string) {
+    copyPrevious.reset();
+    publish.reset();
     setSearchParams({ week: nextWeek });
   }
 
@@ -145,6 +189,56 @@ export function RosterPage() {
           </button>
         )}
       </div>
+
+      <div className={styles.publishBar}>
+        <p role="status" className={styles.publishStatus}>
+          {shifts.length === 0
+            ? "No shifts this week yet."
+            : draftCount > 0
+              ? `${draftCount} unpublished ${draftCount === 1 ? "shift" : "shifts"}`
+              : "All shifts published"}
+        </p>
+
+        {shifts.length === 0 && !roster.isPending && (
+          <button
+            type="button"
+            onClick={() => copyPrevious.mutate()}
+            disabled={copyPrevious.isPending}
+          >
+            {copyPrevious.isPending ? "Copying..." : "Copy last week"}
+          </button>
+        )}
+
+        <button
+          type="button"
+          onClick={confirmPublish}
+          disabled={draftCount === 0 || publish.isPending}
+        >
+          {publish.isPending ? "Publishing..." : "Publish"}
+        </button>
+      </div>
+
+      {copyPrevious.data && (
+        <p role="status" className={styles.note}>
+          Copied {copyPrevious.data.copied} shifts from last week
+          {copyPrevious.data.skipped > 0 &&
+            `. Skipped ${copyPrevious.data.skipped} for staff who have left or changed roles`}
+          .
+        </p>
+      )}
+      {copyPrevious.data?.copied === 0 && copyPrevious.data.skipped === 0 && (
+        <p className={styles.note}>Last week had no shifts to copy.</p>
+      )}
+      {publish.data && publish.data.published > 0 && (
+        <p role="status" className={styles.note}>
+          Published {publish.data.published} shifts. Staff have been notified.
+        </p>
+      )}
+      {(copyPrevious.error ?? publish.error) && (
+        <p role="alert" className={styles.moveError}>
+          {(copyPrevious.error ?? publish.error)?.message}
+        </p>
+      )}
 
       <ul className={styles.legend} aria-label="Role colours">
         {jobRoles.map((role) => (

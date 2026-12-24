@@ -29,6 +29,7 @@ afterAll(async () => {
   await prisma.shift.deleteMany({
     where: { startsAt: { gte: new Date("2027-01-01") } },
   });
+  await prisma.notification.deleteMany({ where: { link: "/my-shifts" } });
 });
 
 describe("roster permissions", () => {
@@ -193,5 +194,122 @@ describe("managing shifts", () => {
 
     expect(trainedFor(baristaId)).toBe(true); // finished all onboarding in the seed
     expect(trainedFor(priyaId)).toBe(false); // only done the first 3 items
+  });
+});
+
+describe("copying and publishing", () => {
+  const FROM = "2027-04-05"; // a Monday
+  const TO = "2027-04-12"; // the Monday after
+
+  it("blocks staff from publishing", async () => {
+    const barista = await loginAs("barista@example.com");
+    await barista
+      .post(`/api/venues/${subiacoId}/roster/publish`)
+      .send({ week: TO })
+      .expect(403);
+  });
+
+  it("copies last week into an empty week as drafts", async () => {
+    const manager = await loginAs("manager@example.com");
+    await manager
+      .post(`/api/venues/${subiacoId}/shifts`)
+      .send(
+        shift({
+          startsAt: "2027-04-05T07:00:00+08:00",
+          endsAt: "2027-04-05T15:00:00+08:00",
+        }),
+      )
+      .expect(201);
+    await manager
+      .post(`/api/venues/${subiacoId}/shifts`)
+      .send(
+        shift({
+          userId: priyaId,
+          role: "PASTRY_CHEF",
+          startsAt: "2027-04-06T06:00:00+08:00",
+          endsAt: "2027-04-06T12:00:00+08:00",
+        }),
+      )
+      .expect(201);
+
+    const copy = await manager
+      .post(`/api/venues/${subiacoId}/roster/copy-previous`)
+      .send({ week: TO })
+      .expect(200);
+    expect(copy.body).toEqual({ copied: 2, skipped: 0 });
+
+    const roster = await manager
+      .get(`/api/venues/${subiacoId}/roster?week=${TO}`)
+      .expect(200);
+    expect(roster.body).toHaveLength(2);
+    expect(new Date(roster.body[0].startsAt).toISOString()).toBe(
+      "2027-04-11T23:00:00.000Z",
+    ); // Mon 12 Apr, 7am Perth
+    expect(
+      roster.body.every(
+        (s: { publishedAt: string | null }) => s.publishedAt === null,
+      ),
+    ).toBe(true);
+  });
+
+  it("won't copy into a week that already has shifts", async () => {
+    const manager = await loginAs("manager@example.com");
+    await manager
+      .post(`/api/venues/${subiacoId}/roster/copy-previous`)
+      .send({ week: TO })
+      .expect(409);
+  });
+
+  it("publishes drafts and notifies the staff on them", async () => {
+    const manager = await loginAs("manager@example.com");
+    const publish = await manager
+      .post(`/api/venues/${subiacoId}/roster/publish`)
+      .send({ week: TO })
+      .expect(200);
+    expect(publish.body).toEqual({ published: 2 });
+
+    const roster = await manager
+      .get(`/api/venues/${subiacoId}/roster?week=${TO}`)
+      .expect(200);
+    expect(
+      roster.body.every(
+        (s: { publishedAt: string | null }) => s.publishedAt !== null,
+      ),
+    ).toBe(true);
+
+    const notification = await prisma.notification.findFirst({
+      where: { userId: baristaId, link: "/my-shifts" },
+    });
+    expect(notification?.message).toContain("12 April");
+  });
+
+  it("has nothing to publish the second time", async () => {
+    const manager = await loginAs("manager@example.com");
+    const publish = await manager
+      .post(`/api/venues/${subiacoId}/roster/publish`)
+      .send({ week: TO })
+      .expect(200);
+    expect(publish.body).toEqual({ published: 0 });
+  });
+
+  it("turns a published shift back into a draft when it's edited", async () => {
+    const manager = await loginAs("manager@example.com");
+    const roster = await manager
+      .get(`/api/venues/${subiacoId}/roster?week=${TO}`)
+      .expect(200);
+    const published = roster.body.find(
+      (s: { user: { id: string } }) => s.user.id === baristaId,
+    );
+
+    const edited = await manager
+      .put(`/api/venues/${subiacoId}/shifts/${published.id}`)
+      .send(
+        shift({
+          startsAt: "2027-04-12T08:00:00+08:00",
+          endsAt: "2027-04-12T16:00:00+08:00",
+        }),
+      )
+      .expect(200);
+    expect(edited.body.publishedAt).toBeNull();
   });
 });

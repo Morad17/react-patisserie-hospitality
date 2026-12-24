@@ -336,3 +336,33 @@
   color: $error;
   font-weight: 600;
 }
+
+.publishBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  background: $white;
+  border: 1px solid $border;
+  border-radius: $radius;
+}
+
+.publishStatus {
+  margin: 0 auto 0 0; // pushes the buttons to the right
+  font-weight: 600;
+}
+
+// Drafts have a dashed edge, so they look "not final"
+.shift[data-draft] {
+  border-left-style: dashed;
+}
+
+.draftLabel {
+  color: $muted;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}

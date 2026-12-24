@@ -1,13 +1,15 @@
-import { shiftSchema, weekSchema } from "@velvet-cakes/shared";
+import { shiftSchema, weekBodySchema, weekSchema } from "@velvet-cakes/shared";
 import { Router } from "express";
 import { requireAuth, requireRole } from "../../middleware/auth.js";
 import { validate } from "../../middleware/validate.js";
 import {
   checkStaffCanWork,
+  copyPreviousWeek,
   createShift,
   deleteShift,
   findShift,
   getRoster,
+  publishWeek,
   updateShift,
 } from "./roster.service.js";
 
@@ -82,5 +84,32 @@ rosterRouter.delete(
 
     await deleteShift(req.params.shiftId);
     res.status(204).end();
+  },
+);
+
+rosterRouter.post(
+  "/venues/:venueId/roster/copy-previous",
+  requireAuth,
+  requireRole("MANAGER"),
+  validate(weekBodySchema),
+  async (req, res) => {
+    const result = await copyPreviousWeek(req.params.venueId, req.body.week);
+
+    if ("error" in result) {
+      res.status(409).json({ error: result.error });
+      return;
+    }
+
+    res.json(result);
+  },
+);
+
+rosterRouter.post(
+  "/venues/:venueId/roster/publish",
+  requireAuth,
+  requireRole("MANAGER"),
+  validate(weekBodySchema),
+  async (req, res) => {
+    res.json(await publishWeek(req.params.venueId, req.body.week));
   },
 );
