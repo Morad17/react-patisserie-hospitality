@@ -1,0 +1,92 @@
+@use "../../styles/variables" as *;
+
+// Mobile first: these styles are for phones, and the media query at the bottom adjusts for wider screens
+.page {
+  max-width: 40rem;
+}
+
+.title {
+  margin: 0 0 0.5rem;
+  color: $velvet;
+}
+
+.summary,
+.empty {
+  margin: 0 0 1.25rem;
+  color: $muted;
+}
+
+.day {
+  margin-bottom: 1.25rem;
+
+  h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1rem;
+
+    &[data-today] {
+      color: $velvet;
+    }
+  }
+
+  ul {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+}
+
+.shift {
+  padding: 0.875rem 1rem;
+  background: $white;
+  border: 1px solid $border;
+  border-left: 5px solid var(--role-accent, $velvet);
+  border-radius: $radius;
+
+  p {
+    margin: 0;
+  }
+
+  // Same role colours as the roster grid
+  &[data-role="PASTRY_CHEF"] {
+    --role-accent: #a3385c;
+  }
+  &[data-role="BAKER"] {
+    --role-accent: #a8691b;
+  }
+  &[data-role="BARISTA"] {
+    --role-accent: #4f7a2a;
+  }
+  &[data-role="FRONT_OF_HOUSE"] {
+    --role-accent: #2f6390;
+  }
+  &[data-role="STORE_MANAGER"] {
+    --role-accent: #5f3f8f;
+  }
+}
+
+.time {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.hours {
+  color: $muted;
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.venue {
+  color: $muted;
+  font-size: 0.875rem;
+}
+
+@media (min-width: 48rem) {
+  .shift {
+    padding: 1rem 1.25rem;
+  }
+}

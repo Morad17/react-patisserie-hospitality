@@ -8,6 +8,7 @@ import {
   createShift,
   deleteShift,
   findShift,
+  getMyShifts,
   getRoster,
   publishWeek,
   updateShift,
@@ -113,3 +114,7 @@ rosterRouter.post(
     res.json(await publishWeek(req.params.venueId, req.body.week));
   },
 );
+
+rosterRouter.get("/me/shifts", requireAuth, async (_req, res) => {
+  res.json(await getMyShifts(res.locals.user.id));
+});

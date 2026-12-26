@@ -1,6 +1,7 @@
 import {
   FOOD_SAFETY_ITEM,
   weekRange,
+  perthDateOf,
   type ShiftInput,
 } from "@velvet-cakes/shared";
 import { prisma } from "../../db.js";
@@ -197,4 +198,31 @@ export async function publishWeek(venueId: string, week: string) {
   ]);
 
   return { published: drafts.length };
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const MY_SHIFTS_DAYS = 28;
+
+// A person's own published shifts, from the start of today (Perth time) for the next four weeks
+export async function getMyShifts(userId: string) {
+  const startOfToday = new Date(`${perthDateOf(new Date())}T00:00:00+08:00`);
+
+  return prisma.shift.findMany({
+    where: {
+      userId,
+      publishedAt: { not: null },
+      startsAt: {
+        gte: startOfToday,
+        lt: new Date(startOfToday.getTime() + MY_SHIFTS_DAYS * DAY_MS),
+      },
+    },
+    select: {
+      id: true,
+      role: true,
+      startsAt: true,
+      endsAt: true,
+      venue: { select: { id: true, name: true } },
+    },
+    orderBy: { startsAt: "asc" },
+  });
 }

@@ -9,6 +9,7 @@ import { StaffProfilePage } from "./features/staff/StaffProfilePage";
 import { InvitePage } from "./features/invites/InvitePage";
 import { AddStaffPage } from "./features/staff/AddStaffPage";
 import { RosterPage } from "./features/roster/RosterPage";
+import { MyShiftsPage } from "./features/roster/MyShiftsPage";
 
 function App() {
   return (
@@ -18,6 +19,7 @@ function App() {
       <Route element={<ProtectedRoute />}>
         <Route element={<Layout />}>
           <Route path="/" element={<HomePage />} />
+          <Route path="/my-shifts" element={<MyShiftsPage />} />
           <Route path="/venues/:venueId/staff" element={<StaffListPage />} />
           <Route path="/venues/:venueId/staff/new" element={<AddStaffPage />} />
           <Route path="/venues/:venueId/roster" element={<RosterPage />} />
