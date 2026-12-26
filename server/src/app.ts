@@ -8,6 +8,7 @@ import { staffRouter } from "./modules/staff/staff.routes.js";
 import { invitesRouter } from "./modules/invites/invites.routes.js";
 import { onboardingRouter } from "./modules/onboarding/onboarding.routes.js";
 import { rosterRouter } from "./modules/roster/roster.routes.js";
+import { availabilityRouter } from "./modules/availability/availability.routes.js";
 
 const clientDist = path.resolve(import.meta.dirname, "../../client/dist");
 
@@ -27,6 +28,7 @@ app.use("/api", notificationsRouter);
 app.use("/api", invitesRouter);
 app.use("/api", onboardingRouter);
 app.use("/api", rosterRouter);
+app.use("/api", availabilityRouter);
 
 //Check for client errors
 app.use("/api", (_req, res) => {

@@ -11,11 +11,12 @@ export type RosterShift = {
   role: JobRole;
   startsAt: string | Date;
   endsAt: string | Date;
+  unavailable?: boolean; // the person said they can't work this day
   user: { id: string; name: string; foodSafetyTrained: boolean };
 };
 
 export type RosterWarning = {
-  kind: "DOUBLE_BOOKED" | "NO_BARISTA" | "NO_FOOD_SAFETY";
+  kind: "DOUBLE_BOOKED" | "UNAVAILABLE" | "NO_BARISTA" | "NO_FOOD_SAFETY";
   date: string; // the Perth date, "YYYY-MM-DD"
   message: string;
   shiftIds: string[]; // the shifts involved; empty for a warning about a whole day
@@ -65,6 +66,18 @@ export function findRosterWarnings(shifts: RosterShift[]): RosterWarning[] {
         });
       }
     });
+  }
+
+  // Rostered on a day they said they can't work
+  for (const shift of shifts) {
+    if (shift.unavailable) {
+      warnings.push({
+        kind: "UNAVAILABLE",
+        date: perthDateOf(shift.startsAt),
+        message: `${shift.user.name} said they're unavailable`,
+        shiftIds: [shift.id],
+      });
+    }
   }
 
   // Cover rules: every day that has shifts needs a barista and someone food safety trained

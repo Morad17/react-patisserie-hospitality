@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { jobRoleLabels, shiftHours, type JobRole } from "@velvet-cakes/shared";
 import { api } from "../../lib/api";
 import { addDays, formatDay, perthDate, perthTime } from "./dates";
+import { Unavailability } from "./Unavailability";
 import styles from "./MyShifts.module.scss";
 
 type MyShift = {
@@ -100,6 +101,8 @@ export function MyShiftsPage() {
           ))}
         </>
       )}
+
+      <Unavailability />
     </div>
   );
 }

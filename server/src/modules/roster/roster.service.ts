@@ -52,9 +52,24 @@ export async function getRoster(venueId: string, week: string) {
     orderBy: { startsAt: "asc" },
   });
 
-  return shifts.map(toShift);
-}
+  // Every "can't work" day this week for the people on the roster, in one query
+  const unavailable = await prisma.unavailability.findMany({
+    where: {
+      userId: { in: [...new Set(shifts.map((shift) => shift.user.id))] },
+      date: { gte: week, lt: perthDateOf(end) },
+    },
+    select: { userId: true, date: true },
+  });
 
+  const daysOff = new Set(
+    unavailable.map(({ userId, date }) => `${userId}:${date}`),
+  );
+
+  return shifts.map((shift) => ({
+    ...toShift(shift),
+    unavailable: daysOff.has(`${shift.user.id}:${perthDateOf(shift.startsAt)}`),
+  }));
+}
 // Returns an error message if this person can't work this role at this venue, or null if they can
 export async function checkStaffCanWork(venueId: string, input: ShiftInput) {
   const profile = await prisma.staffProfile.findUnique({

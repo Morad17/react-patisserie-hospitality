@@ -25,6 +25,12 @@ type Props = {
   onMove: (shift: Shift, date: string) => void;
 };
 
+// The short label shown on a card for warnings about a single shift
+const shiftWarningLabels: Partial<Record<RosterWarning["kind"], string>> = {
+  DOUBLE_BOOKED: "Double booked",
+  UNAVAILABLE: "Unavailable",
+};
+
 const shiftOf = (active: Active) =>
   active.data.current?.shift as Shift | undefined;
 const describe = (active: Active) => {
@@ -51,7 +57,18 @@ const announcements: Announcements = {
 
 export function RosterGrid({ days, shifts, warnings, onEdit, onMove }: Props) {
   const [dragging, setDragging] = useState<Shift | null>(null);
-  const doubleBooked = new Set(warnings.flatMap((warning) => warning.shiftIds));
+
+  // For each shift, the warning labels that apply to it, e.g. ["Double booked", "Unavailable"]
+  const labelsByShift = new Map<string, string[]>();
+  for (const warning of warnings) {
+    const label = shiftWarningLabels[warning.kind];
+    if (!label) continue;
+
+    for (const id of warning.shiftIds) {
+      const labels = labelsByShift.get(id) ?? [];
+      if (!labels.includes(label)) labelsByShift.set(id, [...labels, label]);
+    }
+  }
 
   const sensors = useSensors(
     // Only start dragging after the pointer moves 5px, so a normal click still works
@@ -89,7 +106,7 @@ export function RosterGrid({ days, shifts, warnings, onEdit, onMove }: Props) {
                 (warning) =>
                   warning.date === date && warning.shiftIds.length === 0,
               )}
-              doubleBooked={doubleBooked}
+              labelsByShift={labelsByShift}
               onEdit={onEdit}
             />
           ))}
@@ -100,7 +117,7 @@ export function RosterGrid({ days, shifts, warnings, onEdit, onMove }: Props) {
       <DragOverlay dropAnimation={null}>
         {dragging && (
           <div className={styles.shift} data-role={dragging.role} data-overlay>
-            <ShiftDetails shift={dragging} />
+            <ShiftDetails shift={dragging} labels={[]} />
           </div>
         )}
       </DragOverlay>
@@ -112,7 +129,7 @@ type DayColumnProps = {
   date: string;
   shifts: Shift[];
   dayWarnings: RosterWarning[];
-  doubleBooked: Set<string>;
+  labelsByShift: Map<string, string[]>;
   onEdit: (editing: Editing) => void;
 };
 
@@ -120,7 +137,7 @@ function DayColumn({
   date,
   shifts,
   dayWarnings,
-  doubleBooked,
+  labelsByShift,
   onEdit,
 }: DayColumnProps) {
   // The day's date is the drop target's id, so onDragEnd knows which day it was dropped on
@@ -146,7 +163,7 @@ function DayColumn({
           <li key={shift.id}>
             <ShiftCard
               shift={shift}
-              doubleBooked={doubleBooked.has(shift.id)}
+              labels={labelsByShift.get(shift.id) ?? []}
               onEdit={onEdit}
             />
           </li>
@@ -167,11 +184,11 @@ function DayColumn({
 
 type ShiftCardProps = {
   shift: Shift;
-  doubleBooked: boolean;
+  labels: string[];
   onEdit: (editing: Editing) => void;
 };
 
-function ShiftCard({ shift, doubleBooked, onEdit }: ShiftCardProps) {
+function ShiftCard({ shift, labels, onEdit }: ShiftCardProps) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: shift.id,
     data: { shift },
@@ -182,7 +199,7 @@ function ShiftCard({ shift, doubleBooked, onEdit }: ShiftCardProps) {
       ref={setNodeRef}
       className={styles.shift}
       data-role={shift.role}
-      data-warning={doubleBooked || undefined}
+      data-warning={labels.length > 0 || undefined}
       data-dragging={isDragging || undefined}
       data-draft={!shift.publishedAt || undefined}
     >
@@ -191,7 +208,7 @@ function ShiftCard({ shift, doubleBooked, onEdit }: ShiftCardProps) {
         className={styles.editButton}
         onClick={() => onEdit({ shift })}
       >
-        <ShiftDetails shift={shift} doubleBooked={doubleBooked} />
+        <ShiftDetails shift={shift} labels={labels} />
       </button>
 
       <button
@@ -207,13 +224,7 @@ function ShiftCard({ shift, doubleBooked, onEdit }: ShiftCardProps) {
   );
 }
 
-function ShiftDetails({
-  shift,
-  doubleBooked = false,
-}: {
-  shift: Shift;
-  doubleBooked?: boolean;
-}) {
+function ShiftDetails({ shift, labels }: { shift: Shift; labels: string[] }) {
   return (
     <>
       <strong>{shift.user.name}</strong>
@@ -221,11 +232,12 @@ function ShiftDetails({
         {perthTime(shift.startsAt)}–{perthTime(shift.endsAt)}
       </span>
       <span>{jobRoleLabels[shift.role]}</span>
-      <span>{jobRoleLabels[shift.role]}</span>
       {!shift.publishedAt && <span className={styles.draftLabel}>Draft</span>}
-      {doubleBooked && (
-        <span className={styles.shiftWarning}>⚠ Double booked</span>
-      )}
+      {labels.map((label) => (
+        <span key={label} className={styles.shiftWarning}>
+          ⚠ {label}
+        </span>
+      ))}
     </>
   );
 }

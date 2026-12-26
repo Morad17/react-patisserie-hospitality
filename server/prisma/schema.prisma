@@ -46,6 +46,7 @@ model User {
   invites       Invite[]
   completedOnboardingTasks OnboardingTask[] @relation("CompletedOnboarding")
   shifts        Shift[]
+  unavailability Unavailability[]
   @@unique([email])
   @@map("user")
 }
@@ -206,4 +207,17 @@ model Shift {
   @@index([venueId, startsAt])
   @@index([userId, startsAt])
   @@map("shifts")
+}
+
+// A whole day someone can't work. The date is a Perth date, "YYYY-MM-DD".
+model Unavailability {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date      String
+  reason    String?
+  createdAt DateTime @default(now())
+
+  @@unique([userId, date])
+  @@map("unavailability")
 }

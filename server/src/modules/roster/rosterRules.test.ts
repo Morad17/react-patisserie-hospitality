@@ -26,6 +26,18 @@ function shift(
 }
 
 describe("roster warnings", () => {
+  it("warns when someone is rostered on a day they can't work", () => {
+    const warnings = findRosterWarnings([
+      {
+        ...shift("a", trained, "BARISTA", "07:00", "15:00"),
+        unavailable: true,
+      },
+    ]);
+    expect(warnings).toEqual([
+      expect.objectContaining({ kind: "UNAVAILABLE", shiftIds: ["a"] }),
+    ]);
+  });
+
   it("is happy with a trained barista", () => {
     expect(
       findRosterWarnings([shift("a", trained, "BARISTA", "07:00", "15:00")]),
