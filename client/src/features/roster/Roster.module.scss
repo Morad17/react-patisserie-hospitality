@@ -366,3 +366,18 @@
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
+
+.day[data-holiday] {
+  background: #fdf3f6;
+  border-color: $velvet;
+}
+
+.holiday {
+  margin: 0;
+  padding: 0.25rem 0.5rem;
+  color: $white;
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: $velvet;
+  border-radius: 4px;
+}

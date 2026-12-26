@@ -21,6 +21,7 @@ type Props = {
   days: string[];
   shifts: Shift[];
   warnings: RosterWarning[];
+  holidays: { date: string; name: string }[];
   onEdit: (editing: Editing) => void;
   onMove: (shift: Shift, date: string) => void;
 };
@@ -55,7 +56,7 @@ const announcements: Announcements = {
   onDragCancel: ({ active }) => `Cancelled. ${describe(active)} was not moved.`,
 };
 
-export function RosterGrid({ days, shifts, warnings, onEdit, onMove }: Props) {
+export function RosterGrid({ days, shifts, warnings, holidays, onEdit, onMove }: Props) {
   const [dragging, setDragging] = useState<Shift | null>(null);
 
   // For each shift, the warning labels that apply to it, e.g. ["Double booked", "Unavailable"]
@@ -107,6 +108,7 @@ export function RosterGrid({ days, shifts, warnings, onEdit, onMove }: Props) {
                   warning.date === date && warning.shiftIds.length === 0,
               )}
               labelsByShift={labelsByShift}
+              holiday={holidays.find((holiday) => holiday.date === date)?.name}
               onEdit={onEdit}
             />
           ))}
@@ -130,6 +132,7 @@ type DayColumnProps = {
   shifts: Shift[];
   dayWarnings: RosterWarning[];
   labelsByShift: Map<string, string[]>;
+  holiday?: string;
   onEdit: (editing: Editing) => void;
 };
 
@@ -138,6 +141,7 @@ function DayColumn({
   shifts,
   dayWarnings,
   labelsByShift,
+  holiday,
   onEdit,
 }: DayColumnProps) {
   // The day's date is the drop target's id, so onDragEnd knows which day it was dropped on
@@ -148,9 +152,12 @@ function DayColumn({
       ref={setNodeRef}
       className={styles.day}
       data-over={isOver || undefined}
+      data-holiday={holiday ? true : undefined}
       aria-labelledby={`day-${date}`}
     >
       <h3 id={`day-${date}`}>{formatDay(date)}</h3>
+
+      {holiday && <p className={styles.holiday}>Public holiday: {holiday}</p>}
 
       {dayWarnings.map((warning) => (
         <p key={warning.kind} className={styles.dayWarning}>

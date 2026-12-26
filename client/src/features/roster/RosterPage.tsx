@@ -69,6 +69,12 @@ export function RosterPage() {
     queryFn: () => api<StaffProfile[]>(`/venues/${venueId}/staff`),
   });
 
+  const holidays = useQuery({
+    queryKey: ["holidays", week],
+    queryFn: () => api<{ date: string; name: string }[]>(`/public-holidays?week=${week}`),
+    staleTime: Infinity, // holidays don't change, so never refetch
+  });
+
   const move = useMutation({
     mutationFn: ({ shift, date }: { shift: Shift; date: string }) =>
       api<Shift>(`/venues/${venueId}/shifts/${shift.id}`, {
@@ -284,6 +290,7 @@ export function RosterPage() {
           days={days}
           shifts={shifts}
           warnings={warnings}
+          holidays={holidays.data ?? []}
           onEdit={setEditing}
           onMove={(shift, date) => move.mutate({ shift, date })}
         />
