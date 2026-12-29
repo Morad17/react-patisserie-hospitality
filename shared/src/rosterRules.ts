@@ -1,9 +1,8 @@
-import type { OnboardingItemKey } from "./onboarding.js";
 import { hourlyRates, shiftHours } from "./roster.js";
 import type { JobRole } from "./staff.js";
 
-// Until the Compliance module adds real certificates, this onboarding item counts as food safety training
-export const FOOD_SAFETY_ITEM: OnboardingItemKey = "FOOD_HANDLER_CERTIFICATE";
+// foodSafetyTrained (below) comes from the server: true when the person has a Food Handler or
+// Food Safety Supervisor certificate that's still valid on the day of the shift.
 
 // The parts of a shift the rules need. Dates can be strings (client) or Dates (server).
 export type RosterShift = {

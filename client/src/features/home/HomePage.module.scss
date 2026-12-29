@@ -39,7 +39,9 @@
   text-transform: capitalize;
 }
 
-.links {
+// ".venues .links" beats the ".venues div" rule above, so the links sit in a row
+.venues .links {
   display: flex;
-  gap: 1rem;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
 }

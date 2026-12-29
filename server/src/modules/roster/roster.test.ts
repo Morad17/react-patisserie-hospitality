@@ -192,8 +192,8 @@ describe("managing shifts", () => {
       roster.body.find((s: { user: { id: string } }) => s.user.id === id).user
         .foodSafetyTrained;
 
-    expect(trainedFor(baristaId)).toBe(true); // finished all onboarding in the seed
-    expect(trainedFor(priyaId)).toBe(false); // only done the first 3 items
+    expect(trainedFor(baristaId)).toBe(true); // seeded with a valid Food Handler certificate
+    expect(trainedFor(priyaId)).toBe(false); // seeded with no certificates
   });
 });
 

@@ -11,6 +11,9 @@ import { rosterRouter } from "./modules/roster/roster.routes.js";
 import { availabilityRouter } from "./modules/availability/availability.routes.js";
 import { holidaysRouter } from "./modules/holidays/holidays.routes.js";
 import { swapsRouter } from "./modules/swaps/swaps.routes.js";
+import { certificatesRouter } from "./modules/certificates/certificates.routes.js";
+import { checksRouter } from "./modules/checks/checks.routes.js";
+import { allergensRouter } from "./modules/allergens/allergens.routes.js";
 
 const clientDist = path.resolve(import.meta.dirname, "../../client/dist");
 
@@ -33,6 +36,9 @@ app.use("/api", rosterRouter);
 app.use("/api", availabilityRouter);
 app.use("/api", holidaysRouter);
 app.use("/api", swapsRouter);
+app.use("/api", certificatesRouter);
+app.use("/api", checksRouter);
+app.use("/api", allergensRouter);
 
 //Check for client errors
 app.use("/api", (_req, res) => {

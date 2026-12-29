@@ -1,5 +1,5 @@
 import {
-  FOOD_SAFETY_ITEM,
+  FOOD_SAFETY_CERTIFICATES,
   weekRange,
   perthDateOf,
   type ShiftInput,
@@ -17,12 +17,12 @@ const shiftFields = {
     select: {
       id: true,
       name: true,
-      // Only fetch the food safety item, to answer "is this person trained?"
+      // Only fetch food safety certificates, to answer "is this person trained?"
       staffProfile: {
         select: {
-          onboardingTasks: {
-            where: { item: FOOD_SAFETY_ITEM },
-            select: { id: true },
+          certificates: {
+            where: { type: { in: FOOD_SAFETY_CERTIFICATES } },
+            select: { expiresOn: true },
           },
         },
       },
@@ -32,13 +32,17 @@ const shiftFields = {
 
 type ShiftRow = Prisma.ShiftGetPayload<{ select: typeof shiftFields }>;
 
-// Turns the database row into what the API sends: a simple yes/no instead of the onboarding rows
+// Turns the database row into what the API sends: a simple yes/no instead of the certificates.
+// Trained means a food safety certificate that's still valid on the day of this shift.
 function toShift({ user: { staffProfile, ...user }, ...shift }: ShiftRow) {
+  const shiftDate = perthDateOf(shift.startsAt);
+
   return {
     ...shift,
     user: {
       ...user,
-      foodSafetyTrained: (staffProfile?.onboardingTasks.length ?? 0) > 0,
+      foodSafetyTrained:
+        staffProfile?.certificates.some((certificate) => certificate.expiresOn >= shiftDate) ?? false,
     },
   };
 }

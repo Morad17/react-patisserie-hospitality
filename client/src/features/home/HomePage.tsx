@@ -19,12 +19,16 @@ export function HomePage() {
               <strong>{venue.name}</strong>
               <span className={styles.role}>{role.toLowerCase()}</span>
             </div>
-            {role !== "STAFF" && (
-              <div className={styles.links}>
-                <Link to={`/venues/${venue.id}/roster`}>Roster</Link>
-                <Link to={`/venues/${venue.id}/staff`}>View staff</Link>
-              </div>
-            )}
+            <div className={styles.links}>
+              <Link to={`/venues/${venue.id}/checks`}>Daily checks</Link>
+              {role !== "STAFF" && (
+                <>
+                  <Link to={`/venues/${venue.id}/roster`}>Roster</Link>
+                  <Link to={`/venues/${venue.id}/staff`}>View staff</Link>
+                  <Link to={`/venues/${venue.id}/compliance`}>Compliance</Link>
+                </>
+              )}
+            </div>
           </li>
         ))}
       </ul>

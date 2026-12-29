@@ -53,3 +53,20 @@ export function requireRole(
     next();
   };
 }
+
+// For things that belong to the whole group rather than one venue, like the product list.
+// Passes if the user has at least this role at any venue.
+export function requireRoleAnywhere(minRole: Role): RequestHandler {
+  return async (_req, res, next) => {
+    const memberships = await prisma.venueMember.findMany({
+      where: { userId: res.locals.user.id },
+    });
+
+    if (!memberships.some((membership) => roleLevel[membership.role] >= roleLevel[minRole])) {
+      res.status(403).json({ error: "You don't have access to this" });
+      return;
+    }
+
+    next();
+  };
+}

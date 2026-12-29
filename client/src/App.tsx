@@ -10,6 +10,9 @@ import { InvitePage } from "./features/invites/InvitePage";
 import { AddStaffPage } from "./features/staff/AddStaffPage";
 import { RosterPage } from "./features/roster/RosterPage";
 import { MyShiftsPage } from "./features/roster/MyShiftsPage";
+import { CompliancePage } from "./features/compliance/CompliancePage";
+import { DailyChecksPage } from "./features/compliance/DailyChecksPage";
+import { AllergensPage } from "./features/compliance/AllergensPage";
 
 function App() {
   return (
@@ -20,6 +23,9 @@ function App() {
         <Route element={<Layout />}>
           <Route path="/" element={<HomePage />} />
           <Route path="/my-shifts" element={<MyShiftsPage />} />
+          <Route path="/venues/:venueId/compliance" element={<CompliancePage />} />
+          <Route path="/venues/:venueId/checks" element={<DailyChecksPage />} />
+          <Route path="/allergens" element={<AllergensPage />} />
           <Route path="/venues/:venueId/staff" element={<StaffListPage />} />
           <Route path="/venues/:venueId/staff/new" element={<AddStaffPage />} />
           <Route path="/venues/:venueId/roster" element={<RosterPage />} />

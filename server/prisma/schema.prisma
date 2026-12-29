@@ -19,14 +19,16 @@ enum VenueType {
 }
 
 model Venue {
-  id        String         @id @default(cuid())
-  name      String         @unique
-  suburb    String
-  type      VenueType
-  createdAt DateTime       @default(now())
-  members   VenueMember[]
-  staff     StaffProfile[]
-  shifts    Shift[]
+  id              String           @id @default(cuid())
+  name            String           @unique
+  suburb          String
+  type            VenueType
+  createdAt       DateTime         @default(now())
+  members         VenueMember[]
+  staff           StaffProfile[]
+  shifts          Shift[]
+  checklistTicks  ChecklistTick[]
+  temperatureLogs TemperatureLog[]
 
   @@map("venues")
 }
@@ -51,6 +53,8 @@ model User {
   swapRequestsMade         SwapRequest[]    @relation("SwapRequester")
   swapRequestsReceived     SwapRequest[]    @relation("SwapTarget")
   swapRequestsDecided      SwapRequest[]    @relation("SwapDecider")
+  checklistTicks           ChecklistTick[]
+  temperatureLogs          TemperatureLog[]
 
   @@unique([email])
   @@map("user")
@@ -149,6 +153,7 @@ model StaffProfile {
   emergencyContactName  String?
   emergencyContactPhone String?
   onboardingTasks       OnboardingTask[]
+  certificates          Certificate[]
   createdAt             DateTime         @default(now())
   updatedAt             DateTime         @updatedAt
 
@@ -254,4 +259,77 @@ model SwapRequest {
   @@index([shiftId, status])
   @@index([requesterId])
   @@map("swap_requests")
+}
+
+enum CertificateType {
+  FOOD_HANDLER
+  FOOD_SAFETY_SUPERVISOR
+  FIRST_AID
+}
+
+// One of each type per person. Saving a new one replaces the old one.
+model Certificate {
+  id             String          @id @default(cuid())
+  staffProfileId String
+  staffProfile   StaffProfile    @relation(fields: [staffProfileId], references: [id], onDelete: Cascade)
+  type           CertificateType
+  expiresOn      String // Perth date, "YYYY-MM-DD"
+  reference      String?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  @@unique([staffProfileId, type])
+  @@map("certificates")
+}
+
+// One row for each ticked checklist item, per venue per day. No row means not done.
+model ChecklistTick {
+  id            String   @id @default(cuid())
+  venueId       String
+  venue         Venue    @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  date          String // Perth date, "YYYY-MM-DD"
+  kind          String
+  item          String
+  completedById String?
+  completedBy   User?    @relation(fields: [completedById], references: [id], onDelete: SetNull)
+  completedAt   DateTime @default(now())
+
+  @@unique([venueId, date, kind, item])
+  @@map("checklist_ticks")
+}
+
+model TemperatureLog {
+  id           String   @id @default(cuid())
+  venueId      String
+  venue        Venue    @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  date         String // Perth date, "YYYY-MM-DD"
+  unit         String
+  reading      Float
+  inRange      Boolean
+  note         String?
+  recordedById String?
+  recordedBy   User?    @relation(fields: [recordedById], references: [id], onDelete: SetNull)
+  recordedAt   DateTime @default(now())
+
+  @@index([venueId, date])
+  @@map("temperature_logs")
+}
+
+enum Allergen {
+  NUTS
+  GLUTEN
+  DAIRY
+  EGG
+}
+
+// The group's products. One list for every venue, because they all sell the same range.
+model Product {
+  id        String     @id @default(cuid())
+  name      String     @unique
+  category  String?
+  allergens Allergen[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  @@map("products")
 }

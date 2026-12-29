@@ -1,4 +1,4 @@
-import { onboardingItems } from "@velvet-cakes/shared";
+import { onboardingItems, perthDateOf, type Allergen, type CertificateType } from "@velvet-cakes/shared";
 import { randomUUID } from "node:crypto";
 import { hashPassword } from "better-auth/crypto";
 import { prisma } from "../src/db.js";
@@ -184,6 +184,57 @@ const onboardingInProgress: Record<string, number> = {
   "ethan@example.com": 1,
 };
 
+// Certificates, with expiry dates relative to the day the seed runs, so the demo always
+// shows a mix of Valid, Expiring soon, Expired and Missing. Priya has none on purpose:
+// the roster then warns when she's the only person on a shift.
+const DAY_MS = 24 * 60 * 60 * 1000;
+const inDays = (days: number) => perthDateOf(new Date(Date.now() + days * DAY_MS));
+
+const seededCertificates: Record<string, { type: CertificateType; expiresInDays: number }[]> = {
+  "manager@example.com": [
+    { type: "FOOD_SAFETY_SUPERVISOR", expiresInDays: 500 },
+    { type: "FIRST_AID", expiresInDays: 200 },
+  ],
+  "barista@example.com": [
+    { type: "FOOD_HANDLER", expiresInDays: 400 },
+    { type: "FIRST_AID", expiresInDays: 20 },
+  ],
+  "tom@example.com": [{ type: "FOOD_SAFETY_SUPERVISOR", expiresInDays: 300 }],
+  "grace@example.com": [{ type: "FOOD_HANDLER", expiresInDays: -10 }],
+  "leo@example.com": [{ type: "FOOD_HANDLER", expiresInDays: 100 }],
+  "mia@example.com": [
+    { type: "FOOD_SAFETY_SUPERVISOR", expiresInDays: 250 },
+    { type: "FIRST_AID", expiresInDays: 365 },
+  ],
+  "noah@example.com": [{ type: "FOOD_HANDLER", expiresInDays: 15 }],
+  "ava@example.com": [{ type: "FOOD_SAFETY_SUPERVISOR", expiresInDays: 400 }],
+  "ethan@example.com": [{ type: "FIRST_AID", expiresInDays: 300 }],
+};
+
+// The group's product range, for the allergen register
+const products: { name: string; category: string; allergens: Allergen[] }[] = [
+  { name: "Butter croissant", category: "Viennoiserie", allergens: ["GLUTEN", "DAIRY", "EGG"] },
+  { name: "Almond croissant", category: "Viennoiserie", allergens: ["NUTS", "GLUTEN", "DAIRY", "EGG"] },
+  { name: "Pain au chocolat", category: "Viennoiserie", allergens: ["GLUTEN", "DAIRY", "EGG"] },
+  { name: "Red velvet cake", category: "Cakes", allergens: ["GLUTEN", "DAIRY", "EGG"] },
+  { name: "Flourless chocolate cake", category: "Cakes", allergens: ["DAIRY", "EGG"] },
+  { name: "Pistachio macaron", category: "Macarons", allergens: ["NUTS", "EGG"] },
+  { name: "Raspberry friand", category: "Cakes", allergens: ["NUTS", "DAIRY", "EGG"] },
+  { name: "Lemon tart", category: "Tarts", allergens: ["GLUTEN", "DAIRY", "EGG"] },
+  { name: "Sourdough loaf", category: "Bread", allergens: ["GLUTEN"] },
+  { name: "Vegan banana bread", category: "Cakes", allergens: ["GLUTEN"] },
+  { name: "Fruit salad cup", category: "Grab and go", allergens: [] },
+];
+
+async function seedProducts() {
+  for (const product of products) {
+    // update: {} keeps any changes managers have made in the app
+    await prisma.product.upsert({ where: { name: product.name }, update: {}, create: product });
+  }
+
+  console.log(`Seeded ${products.length} products`);
+}
+
 async function seedVenues() {
   for (const venue of venues) {
     await prisma.venue.upsert({
@@ -254,6 +305,16 @@ async function seedPerson(person: Person) {
         create: { staffProfileId: staffProfile.id, item: key },
       });
     }
+
+    for (const { type, expiresInDays } of seededCertificates[person.email] ?? []) {
+      const expiresOn = inDays(expiresInDays);
+
+      await prisma.certificate.upsert({
+        where: { staffProfileId_type: { staffProfileId: staffProfile.id, type } },
+        update: { expiresOn },
+        create: { staffProfileId: staffProfile.id, type, expiresOn },
+      });
+    }
   }
 }
 
@@ -265,6 +326,8 @@ async function main() {
   }
 
   console.log(`Seeded ${people.length} people`);
+
+  await seedProducts();
 }
 
 main()

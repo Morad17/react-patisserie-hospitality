@@ -37,6 +37,7 @@ export function Layout() {
             Home
           </NavLink>
           <NavLink to="/my-shifts">My shifts</NavLink>
+          <NavLink to="/allergens">Allergens</NavLink>
           <NavLink to={`/staff/${me.id}`}>My profile</NavLink>
           <NavLink to="/notifications">
             Notifications

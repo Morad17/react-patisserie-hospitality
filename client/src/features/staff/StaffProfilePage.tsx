@@ -9,6 +9,7 @@ import { ContactDetailsForm } from "./ContactDetailsForm";
 import styles from "./Staff.module.scss";
 import { BackButton } from "../../components/BackButton";
 import { OnboardingChecklist } from "./OnboardingChecklist";
+import { CertificatesSection } from "../compliance/CertificatesSection";
 
 import type { StaffProfile } from "./staffApi";
 
@@ -90,6 +91,11 @@ export function StaffProfilePage() {
             <dd>{profile.emergencyContactPhone ?? "Not set"}</dd>
           </dl>
         )}
+      </section>
+
+      <section className={styles.card} aria-labelledby="certificates-heading">
+        <h2 id="certificates-heading">Certificates</h2>
+        <CertificatesSection userId={profile.user.id} canEdit={canEdit} />
       </section>
 
       <section className={styles.card} aria-labelledby="onboarding-heading">
