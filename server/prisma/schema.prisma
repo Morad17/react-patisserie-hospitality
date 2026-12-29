@@ -29,6 +29,7 @@ model Venue {
   shifts          Shift[]
   checklistTicks  ChecklistTick[]
   temperatureLogs TemperatureLog[]
+  jobOpenings     JobOpening[]
 
   @@map("venues")
 }
@@ -55,6 +56,7 @@ model User {
   swapRequestsDecided      SwapRequest[]    @relation("SwapDecider")
   checklistTicks           ChecklistTick[]
   temperatureLogs          TemperatureLog[]
+  hiredFrom                Application?
 
   @@unique([email])
   @@map("user")
@@ -332,4 +334,51 @@ model Product {
   updatedAt DateTime   @updatedAt
 
   @@map("products")
+}
+
+// A role a venue is hiring for. Shown on the public careers page while it's open.
+model JobOpening {
+  id             String         @id @default(cuid())
+  venueId        String
+  venue          Venue          @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  role           JobRole
+  employmentType EmploymentType
+  description    String
+  isOpen         Boolean        @default(true)
+  createdAt      DateTime       @default(now())
+  applications   Application[]
+
+  @@index([venueId])
+  @@map("job_openings")
+}
+
+enum ApplicationStage {
+  APPLIED
+  TRIAL_SHIFT
+  OFFER
+  HIRED
+  REJECTED
+}
+
+model Application {
+  id          String           @id @default(cuid())
+  openingId   String
+  opening     JobOpening       @relation(fields: [openingId], references: [id], onDelete: Cascade)
+  name        String
+  email       String
+  phone       String
+  message     String?
+  // The CV is kept in the database because Railway's disk is wiped on every deploy.
+  // Always leave cvData out of selects unless you're sending the file.
+  cvFileName  String?
+  cvMimeType  String?
+  cvData      Bytes?
+  stage       ApplicationStage @default(APPLIED)
+  hiredUserId String?          @unique
+  hiredUser   User?            @relation(fields: [hiredUserId], references: [id], onDelete: SetNull)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@index([openingId, stage])
+  @@map("applications")
 }

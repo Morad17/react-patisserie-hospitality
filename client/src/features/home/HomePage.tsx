@@ -26,6 +26,7 @@ export function HomePage() {
                   <Link to={`/venues/${venue.id}/roster`}>Roster</Link>
                   <Link to={`/venues/${venue.id}/staff`}>View staff</Link>
                   <Link to={`/venues/${venue.id}/compliance`}>Compliance</Link>
+                  <Link to={`/venues/${venue.id}/recruitment`}>Recruitment</Link>
                 </>
               )}
             </div>

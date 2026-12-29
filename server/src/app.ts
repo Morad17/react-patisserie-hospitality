@@ -14,6 +14,7 @@ import { swapsRouter } from "./modules/swaps/swaps.routes.js";
 import { certificatesRouter } from "./modules/certificates/certificates.routes.js";
 import { checksRouter } from "./modules/checks/checks.routes.js";
 import { allergensRouter } from "./modules/allergens/allergens.routes.js";
+import { recruitmentRouter } from "./modules/recruitment/recruitment.routes.js";
 
 const clientDist = path.resolve(import.meta.dirname, "../../client/dist");
 
@@ -39,6 +40,7 @@ app.use("/api", swapsRouter);
 app.use("/api", certificatesRouter);
 app.use("/api", checksRouter);
 app.use("/api", allergensRouter);
+app.use("/api", recruitmentRouter);
 
 //Check for client errors
 app.use("/api", (_req, res) => {

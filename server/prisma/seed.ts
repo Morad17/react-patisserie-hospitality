@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { hashPassword } from "better-auth/crypto";
 import { prisma } from "../src/db.js";
 import type {
+  ApplicationStage,
   EmploymentType,
   JobRole,
   Prisma,
@@ -235,6 +236,64 @@ async function seedProducts() {
   console.log(`Seeded ${products.length} products`);
 }
 
+// Some job openings with candidates at different stages, so the pipeline board has
+// something to show. Only added once: after that, managers' changes are kept.
+const openings: {
+  venue: string;
+  role: JobRole;
+  employmentType: EmploymentType;
+  description: string;
+  applicants: { name: string; email: string; phone: string; stage: ApplicationStage; message?: string }[];
+}[] = [
+  {
+    venue: "Velvet & Cakes Subiaco",
+    role: "BARISTA",
+    employmentType: "CASUAL",
+    description:
+      "Weekend barista for our busy Subiaco patisserie. At least a year of specialty coffee experience. Early starts, great team, staff discount on cakes.",
+    applicants: [
+      { name: "Sam Lee", email: "sam.lee@example.com", phone: "0491 570 301", stage: "APPLIED", message: "Two years at a specialty cafe in Leederville." },
+      { name: "Olivia Brown", email: "olivia.brown@example.com", phone: "0491 570 302", stage: "TRIAL_SHIFT" },
+      { name: "Jack Wilson", email: "jack.wilson@example.com", phone: "0491 570 303", stage: "OFFER" },
+      { name: "Chloe Martin", email: "chloe.martin@example.com", phone: "0491 570 304", stage: "REJECTED" },
+    ],
+  },
+  {
+    venue: "Velvet & Cakes Subiaco",
+    role: "PASTRY_CHEF",
+    employmentType: "FULL_TIME",
+    description:
+      "Full-time pastry chef to lead our laminated doughs and entremets. Trade qualification and two years in a high-volume pastry kitchen.",
+    applicants: [
+      { name: "Lucas Taylor", email: "lucas.taylor@example.com", phone: "0491 570 305", stage: "APPLIED" },
+    ],
+  },
+  {
+    venue: "Velvet & Cakes Mount Lawley",
+    role: "FRONT_OF_HOUSE",
+    employmentType: "PART_TIME",
+    description:
+      "Friendly front of house team member for our Mount Lawley kiosk. Three to four shifts a week, including Saturdays.",
+    applicants: [
+      { name: "Isla Anderson", email: "isla.anderson@example.com", phone: "0491 570 306", stage: "APPLIED" },
+    ],
+  },
+];
+
+async function seedRecruitment() {
+  if ((await prisma.jobOpening.count()) > 0) return;
+
+  for (const { venue, applicants, ...opening } of openings) {
+    const { id: venueId } = await prisma.venue.findUniqueOrThrow({ where: { name: venue } });
+
+    await prisma.jobOpening.create({
+      data: { ...opening, venueId, applications: { create: applicants } },
+    });
+  }
+
+  console.log(`Seeded ${openings.length} job openings`);
+}
+
 async function seedVenues() {
   for (const venue of venues) {
     await prisma.venue.upsert({
@@ -328,6 +387,7 @@ async function main() {
   console.log(`Seeded ${people.length} people`);
 
   await seedProducts();
+  await seedRecruitment();
 }
 
 main()

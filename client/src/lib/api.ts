@@ -20,11 +20,15 @@ export async function api<T>(
   path: string,
   { method = "GET", body }: Options = {},
 ): Promise<T> {
+  // FormData (e.g. a file upload) is sent as-is: the browser sets its own Content-Type.
+  // Anything else is sent as JSON.
+  const isForm = body instanceof FormData;
+
   const response = await fetch(`/api${path}`, {
     method,
     headers:
-      body === undefined ? undefined : { "Content-Type": "application/json" },
-    body: body === undefined ? undefined : JSON.stringify(body),
+      body === undefined || isForm ? undefined : { "Content-Type": "application/json" },
+    body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
   });
 
   if (!response.ok) {

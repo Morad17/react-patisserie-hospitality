@@ -90,3 +90,13 @@
   display: grid;
   gap: 0.5rem;
 }
+
+.careers {
+  margin: 1.5rem 0 0;
+  text-align: center;
+
+  a {
+    color: $velvet;
+    font-weight: 600;
+  }
+}

@@ -1,6 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useState, type SubmitEvent } from "react";
-import { Navigate } from "react-router";
+import { Link, Navigate } from "react-router";
 import { authClient } from "../../lib/authClient";
 import styles from "./LoginPage.module.scss";
 import { useMe } from "./useMe";
@@ -100,6 +100,10 @@ export function LoginPage() {
             </button>
           ))}
         </div>
+
+        <p className={styles.careers}>
+          Looking for work? <Link to="/careers">Join our team</Link>
+        </p>
       </div>
     </main>
   );
