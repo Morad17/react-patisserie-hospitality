@@ -19,34 +19,39 @@ enum VenueType {
 }
 
 model Venue {
-  id        String    @id @default(cuid())
-  name      String    @unique
+  id        String         @id @default(cuid())
+  name      String         @unique
   suburb    String
   type      VenueType
-  createdAt DateTime  @default(now())
+  createdAt DateTime       @default(now())
   members   VenueMember[]
   staff     StaffProfile[]
   shifts    Shift[]
+
   @@map("venues")
 }
 
 model User {
-  id            String    @id
-  name          String
-  email         String
-  emailVerified Boolean   @default(false)
-  image         String?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
-  sessions      Session[]
-  accounts      Account[]
-  memberships   VenueMember[]
-  staffProfile  StaffProfile?
-  notifications Notification[]
-  invites       Invite[]
+  id                       String           @id
+  name                     String
+  email                    String
+  emailVerified            Boolean          @default(false)
+  image                    String?
+  createdAt                DateTime         @default(now())
+  updatedAt                DateTime         @updatedAt
+  sessions                 Session[]
+  accounts                 Account[]
+  memberships              VenueMember[]
+  staffProfile             StaffProfile?
+  notifications            Notification[]
+  invites                  Invite[]
   completedOnboardingTasks OnboardingTask[] @relation("CompletedOnboarding")
-  shifts        Shift[]
-  unavailability Unavailability[]
+  shifts                   Shift[]
+  unavailability           Unavailability[]
+  swapRequestsMade         SwapRequest[]    @relation("SwapRequester")
+  swapRequestsReceived     SwapRequest[]    @relation("SwapTarget")
+  swapRequestsDecided      SwapRequest[]    @relation("SwapDecider")
+
   @@unique([email])
   @@map("user")
 }
@@ -133,19 +138,19 @@ enum JobRole {
 }
 
 model StaffProfile {
-  id                    String         @id @default(cuid())
-  userId                String         @unique
-  user                  User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id                    String           @id @default(cuid())
+  userId                String           @unique
+  user                  User             @relation(fields: [userId], references: [id], onDelete: Cascade)
   homeVenueId           String
-  homeVenue             Venue          @relation(fields: [homeVenueId], references: [id])
+  homeVenue             Venue            @relation(fields: [homeVenueId], references: [id])
   employmentType        EmploymentType
   jobRoles              JobRole[]
   phone                 String?
   emergencyContactName  String?
   emergencyContactPhone String?
   onboardingTasks       OnboardingTask[]
-  createdAt             DateTime       @default(now())
-  updatedAt             DateTime       @updatedAt
+  createdAt             DateTime         @default(now())
+  updatedAt             DateTime         @updatedAt
 
   @@index([homeVenueId])
   @@map("staff_profiles")
@@ -192,17 +197,18 @@ model OnboardingTask {
 }
 
 model Shift {
-  id          String    @id @default(cuid())
-  venueId     String
-  venue       Venue     @relation(fields: [venueId], references: [id], onDelete: Cascade)
-  userId      String
-  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  role        JobRole
-  startsAt    DateTime
-  endsAt      DateTime
-  publishedAt DateTime?
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  id           String        @id @default(cuid())
+  venueId      String
+  venue        Venue         @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  userId       String
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role         JobRole
+  startsAt     DateTime
+  endsAt       DateTime
+  publishedAt  DateTime?
+  swapRequests SwapRequest[]
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
 
   @@index([venueId, startsAt])
   @@index([userId, startsAt])
@@ -220,4 +226,32 @@ model Unavailability {
 
   @@unique([userId, date])
   @@map("unavailability")
+}
+
+enum SwapStatus {
+  PENDING
+  APPROVED
+  DECLINED
+  CANCELLED
+}
+
+// A request to hand a shift to a colleague. Kept after it's decided, as a history.
+model SwapRequest {
+  id          String     @id @default(cuid())
+  shiftId     String
+  shift       Shift      @relation(fields: [shiftId], references: [id], onDelete: Cascade)
+  requesterId String
+  requester   User       @relation("SwapRequester", fields: [requesterId], references: [id], onDelete: Cascade)
+  targetId    String
+  target      User       @relation("SwapTarget", fields: [targetId], references: [id], onDelete: Cascade)
+  status      SwapStatus @default(PENDING)
+  note        String?
+  decidedById String?
+  decidedBy   User?      @relation("SwapDecider", fields: [decidedById], references: [id], onDelete: SetNull)
+  decidedAt   DateTime?
+  createdAt   DateTime   @default(now())
+
+  @@index([shiftId, status])
+  @@index([requesterId])
+  @@map("swap_requests")
 }

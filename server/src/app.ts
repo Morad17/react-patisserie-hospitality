@@ -10,6 +10,7 @@ import { onboardingRouter } from "./modules/onboarding/onboarding.routes.js";
 import { rosterRouter } from "./modules/roster/roster.routes.js";
 import { availabilityRouter } from "./modules/availability/availability.routes.js";
 import { holidaysRouter } from "./modules/holidays/holidays.routes.js";
+import { swapsRouter } from "./modules/swaps/swaps.routes.js";
 
 const clientDist = path.resolve(import.meta.dirname, "../../client/dist");
 
@@ -31,6 +32,7 @@ app.use("/api", onboardingRouter);
 app.use("/api", rosterRouter);
 app.use("/api", availabilityRouter);
 app.use("/api", holidaysRouter);
+app.use("/api", swapsRouter);
 
 //Check for client errors
 app.use("/api", (_req, res) => {

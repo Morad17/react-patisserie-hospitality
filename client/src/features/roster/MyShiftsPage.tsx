@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { jobRoleLabels, shiftHours, type JobRole } from "@velvet-cakes/shared";
 import { api } from "../../lib/api";
 import { addDays, formatDay, perthDate, perthTime } from "./dates";
+import { SwapRequest } from "./SwapRequest";
 import { Unavailability } from "./Unavailability";
 import styles from "./MyShifts.module.scss";
 
@@ -11,6 +12,7 @@ type MyShift = {
   startsAt: string;
   endsAt: string;
   venue: { id: string; name: string };
+  swapRequests: { id: string; target: { name: string } }[];
 };
 
 const hoursFormat = new Intl.NumberFormat("en-AU", {
@@ -94,6 +96,7 @@ export function MyShiftsPage() {
                     </p>
                     <p>{jobRoleLabels[shift.role]}</p>
                     <p className={styles.venue}>{shift.venue.name}</p>
+                    <SwapRequest shiftId={shift.id} pending={shift.swapRequests[0]} />
                   </li>
                 ))}
               </ul>

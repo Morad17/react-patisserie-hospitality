@@ -237,6 +237,10 @@ export async function getMyShifts(userId: string) {
       startsAt: true,
       endsAt: true,
       venue: { select: { id: true, name: true } },
+      swapRequests: {
+        where: { status: "PENDING" },
+        select: { id: true, target: { select: { name: true } } },
+      },
     },
     orderBy: { startsAt: "asc" },
   });

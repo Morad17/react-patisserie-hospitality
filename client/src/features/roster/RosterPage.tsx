@@ -24,6 +24,7 @@ import styles from "./Roster.module.scss";
 import type { Editing, Shift } from "./rosterApi";
 import { RosterGrid } from "./RosterGrid";
 import { ShiftDialog } from "./ShiftDialog";
+import { SwapRequestsPanel } from "./SwapRequestsPanel";
 
 const hoursFormat = new Intl.NumberFormat("en-AU", {
   maximumFractionDigits: 2,
@@ -253,6 +254,8 @@ export function RosterPage() {
           </li>
         ))}
       </ul>
+
+      <SwapRequestsPanel venueId={venueId} />
 
       {warnings.length > 0 && (
         <section className={styles.warnings} aria-labelledby="warnings-heading">

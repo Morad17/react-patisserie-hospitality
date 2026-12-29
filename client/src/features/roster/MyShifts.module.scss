@@ -90,3 +90,36 @@
     padding: 1rem 1.25rem;
   }
 }
+
+.swapButton {
+  margin-top: 0.75rem;
+}
+
+.swapStatus {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  background: #fff4e0;
+  border-radius: 4px;
+
+  p {
+    margin: 0;
+  }
+}
+
+.swapForm {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid $border;
+}
+
+.swapActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
