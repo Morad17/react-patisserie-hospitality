@@ -13,6 +13,7 @@ import { MyShiftsPage } from "./features/roster/MyShiftsPage";
 import { CompliancePage } from "./features/compliance/CompliancePage";
 import { DailyChecksPage } from "./features/compliance/DailyChecksPage";
 import { AllergensPage } from "./features/compliance/AllergensPage";
+import { DashboardPage } from "./features/dashboard/DashboardPage";
 import { CareersPage } from "./features/recruitment/CareersPage";
 import { ApplyPage } from "./features/recruitment/ApplyPage";
 import { RecruitmentPage } from "./features/recruitment/RecruitmentPage";
@@ -31,6 +32,7 @@ function App() {
           <Route path="/venues/:venueId/compliance" element={<CompliancePage />} />
           <Route path="/venues/:venueId/checks" element={<DailyChecksPage />} />
           <Route path="/allergens" element={<AllergensPage />} />
+          <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/venues/:venueId/recruitment" element={<RecruitmentPage />} />
           <Route path="/venues/:venueId/staff" element={<StaffListPage />} />
           <Route path="/venues/:venueId/staff/new" element={<AddStaffPage />} />

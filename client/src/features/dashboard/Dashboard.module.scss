@@ -1,0 +1,135 @@
+@use "../../styles/variables" as *;
+
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.title {
+  margin: 0 0 1rem;
+  color: $velvet;
+}
+
+.export {
+  padding: 0.5rem 1rem;
+  color: $white;
+  background: $velvet;
+  border-radius: $radius;
+  text-decoration: none;
+
+  &:hover { background: $velvet-dark; }
+}
+
+.weekNav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+
+  h2 {
+    margin: 0;
+    font-size: 1.125rem;
+  }
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 1rem;
+  background: $white;
+  border: 1px solid $border;
+  border-radius: $radius;
+}
+
+.tileLabel {
+  color: $muted;
+  font-size: 0.875rem;
+}
+
+.tileValue {
+  color: $ink;
+  font-size: 1.75rem;
+  font-weight: 600;
+}
+
+.charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.chartCard {
+  margin: 0;
+  padding: 1rem;
+  background: $white;
+  border: 1px solid $border;
+  border-radius: $radius;
+
+  figcaption {
+    margin-bottom: 0.5rem;
+    color: $ink;
+    font-weight: 600;
+  }
+}
+
+.chart { height: 280px; }
+
+.sectionTitle {
+  margin: 1.5rem 0 0.75rem;
+  font-size: 1.125rem;
+}
+
+.tableWrapper {
+  overflow-x: auto;
+  margin-bottom: 1rem;
+  background: $white;
+  border: 1px solid $border;
+  border-radius: $radius;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: 0.625rem 0.875rem;
+    text-align: left;
+    border-bottom: 1px solid $border;
+    white-space: nowrap;
+  }
+
+  thead th {
+    color: $muted;
+    font-size: 0.875rem;
+  }
+
+  tbody th { font-weight: 600; }
+  tbody tr:last-child > * { border-bottom: none; }
+
+  a { color: $velvet; }
+}
+
+.swatch {
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-right: 0.5rem;
+  border-radius: 2px;
+  vertical-align: middle;
+}
+
+.warning { color: $error; }

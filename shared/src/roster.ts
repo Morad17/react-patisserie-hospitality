@@ -58,3 +58,16 @@ export function shiftHours(startsAt: string | Date, endsAt: string | Date) {
 }
 
 export const weekBodySchema = z.object({ week: weekSchema });
+
+// "2027-03-01" + 3 days -> "2027-03-04". Works on plain dates, so there are no timezone surprises.
+export function addDaysToDate(date: string, days: number) {
+  return new Date(Date.parse(`${date}T00:00:00Z`) + days * 24 * 60 * 60 * 1000)
+    .toISOString()
+    .slice(0, 10);
+}
+
+// The Monday of the week a date falls in, e.g. Thursday "2027-03-04" -> "2027-03-01"
+export function weekOf(date: string) {
+  const day = new Date(`${date}T00:00:00Z`).getUTCDay(); // 0 = Sunday
+  return addDaysToDate(date, -((day + 6) % 7));
+}

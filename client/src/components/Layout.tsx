@@ -25,6 +25,9 @@ export function Layout() {
 
   if (!me) return null;
 
+  // Only admins and managers have a dashboard; the server checks this too
+  const canSeeDashboard = me.memberships.some(({ role }) => role !== "STAFF");
+
   return (
     <>
       <header className={styles.header}>
@@ -36,6 +39,7 @@ export function Layout() {
           <NavLink to="/" end>
             Home
           </NavLink>
+          {canSeeDashboard && <NavLink to="/dashboard">Dashboard</NavLink>}
           <NavLink to="/my-shifts">My shifts</NavLink>
           <NavLink to="/allergens">Allergens</NavLink>
           <NavLink to={`/staff/${me.id}`}>My profile</NavLink>

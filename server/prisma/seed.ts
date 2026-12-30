@@ -1,4 +1,12 @@
-import { onboardingItems, perthDateOf, type Allergen, type CertificateType } from "@velvet-cakes/shared";
+import {
+  addDaysToDate,
+  onboardingItems,
+  perthDateOf,
+  weekOf,
+  weekRange,
+  type Allergen,
+  type CertificateType,
+} from "@velvet-cakes/shared";
 import { randomUUID } from "node:crypto";
 import { hashPassword } from "better-auth/crypto";
 import { prisma } from "../src/db.js";
@@ -294,6 +302,60 @@ async function seedRecruitment() {
   console.log(`Seeded ${openings.length} job openings`);
 }
 
+// Eight weeks of past, published shifts at every venue, so the dashboard has history to chart.
+// A week is only filled if it has no shifts yet, so this never duplicates or overwrites anything.
+const HISTORY_WEEKS = 8;
+
+async function seedShiftHistory() {
+  const thisWeek = weekOf(perthDateOf(new Date()));
+  const venues = await prisma.venue.findMany({
+    select: { id: true, staff: { select: { userId: true, jobRoles: true } } },
+  });
+  let created = 0;
+
+  for (let weeksAgo = 1; weeksAgo <= HISTORY_WEEKS; weeksAgo++) {
+    const week = addDaysToDate(thisWeek, -7 * weeksAgo);
+    const { start, end } = weekRange(week);
+
+    for (const venue of venues) {
+      const existing = await prisma.shift.count({
+        where: { venueId: venue.id, startsAt: { gte: start, lt: end } },
+      });
+      if (existing > 0) continue;
+
+      const shifts: Prisma.ShiftCreateManyInput[] = [];
+
+      venue.staff.forEach((person, index) => {
+        // Managers are rostered in their hands-on role, e.g. barista
+        const role = person.jobRoles.find((jobRole) => jobRole !== "STORE_MANAGER") ?? person.jobRoles[0];
+        if (!role) return;
+
+        const kitchen = role === "PASTRY_CHEF" || role === "BAKER";
+
+        for (let day = 0; day < 7; day++) {
+          // Five days each, with days off staggered so every day has someone on
+          if ((day + index) % 7 >= 5) continue;
+
+          const date = addDaysToDate(week, day);
+          const weekend = day >= 5;
+          shifts.push({
+            venueId: venue.id,
+            userId: person.userId,
+            role,
+            startsAt: new Date(`${date}T${kitchen ? "05:00" : "07:00"}:00+08:00`),
+            endsAt: new Date(`${date}T${kitchen ? "13:00" : weekend ? "14:00" : "15:00"}:00+08:00`),
+            publishedAt: start,
+          });
+        }
+      });
+
+      created += (await prisma.shift.createMany({ data: shifts })).count;
+    }
+  }
+
+  console.log(`Seeded ${created} past shifts`);
+}
+
 async function seedVenues() {
   for (const venue of venues) {
     await prisma.venue.upsert({
@@ -388,6 +450,7 @@ async function main() {
 
   await seedProducts();
   await seedRecruitment();
+  await seedShiftHistory();
 }
 
 main()
