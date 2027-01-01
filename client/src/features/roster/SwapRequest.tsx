@@ -6,6 +6,7 @@ import { useForm } from "react-hook-form";
 import { api } from "../../lib/api";
 import formStyles from "../staff/Staff.module.scss";
 import styles from "./MyShifts.module.scss";
+import { Spinner } from "../../components/Spinner";
 
 type Props = {
   shiftId: string;
@@ -78,7 +79,7 @@ function SwapForm({ shiftId, onDone, onSent }: SwapFormProps) {
     },
   });
 
-  if (candidates.isPending) return <p>Loading colleagues...</p>;
+  if (candidates.isPending) return <Spinner label="Loading colleagues..." />;
   if (candidates.error) return <p role="alert">{candidates.error.message}</p>;
 
   if (candidates.data.length === 0) {

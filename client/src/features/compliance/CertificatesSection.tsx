@@ -13,6 +13,7 @@ import formStyles from "../staff/Staff.module.scss";
 import styles from "./Compliance.module.scss";
 import { formatDate, type Certificate } from "./complianceApi";
 import { StatusBadge } from "./StatusBadge";
+import { Spinner } from "../../components/Spinner";
 
 type Props = {
   userId: string;
@@ -29,7 +30,7 @@ export function CertificatesSection({ userId, canEdit }: Props) {
     queryFn: () => api<Certificate[]>(`/staff/${userId}/certificates`),
   });
 
-  if (isPending) return <p>Loading certificates...</p>;
+  if (isPending) return <Spinner label="Loading certificates..." />;
   if (error) return <p role="alert">{error.message}</p>;
 
   return (

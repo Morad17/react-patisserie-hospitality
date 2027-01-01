@@ -7,6 +7,7 @@ import { useMe } from "../auth/useMe";
 import styles from "./Compliance.module.scss";
 import { formatDate, type StaffCertificates } from "./complianceApi";
 import { StatusBadge } from "./StatusBadge";
+import { Spinner } from "../../components/Spinner";
 
 // Managers: every staff member's certificates at a glance, with the problems counted at the top
 export function CompliancePage() {
@@ -19,7 +20,7 @@ export function CompliancePage() {
     queryFn: () => api<StaffCertificates[]>(`/venues/${venueId}/compliance/certificates`),
   });
 
-  if (isPending) return <p>Loading compliance...</p>;
+  if (isPending) return <Spinner label="Loading compliance..." />;
 
   if (error) {
     return (

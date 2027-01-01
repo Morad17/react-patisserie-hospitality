@@ -1,0 +1,31 @@
+@use "../styles/variables" as *;
+
+.spinner {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 1rem 0;
+  color: $muted;
+}
+
+.ring {
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 3px solid $border;
+  border-top-color: $velvet; // one coloured side is what makes the turning visible
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+// People who ask their OS for less motion get a slow pulse instead of a spin
+@media (prefers-reduced-motion: reduce) {
+  .ring { animation: pulse 1.6s ease-in-out infinite; }
+}
+
+@keyframes pulse {
+  50% { opacity: 0.4; }
+}

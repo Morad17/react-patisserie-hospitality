@@ -12,6 +12,7 @@ import { OnboardingChecklist } from "./OnboardingChecklist";
 import { CertificatesSection } from "../compliance/CertificatesSection";
 
 import type { StaffProfile } from "./staffApi";
+import { Spinner } from "../../components/Spinner";
 
 export function StaffProfilePage() {
   const { userId = "" } = useParams();
@@ -27,7 +28,7 @@ export function StaffProfilePage() {
     queryFn: () => api<StaffProfile>(`/staff/${userId}`),
   });
 
-  if (isPending) return <p>Loading profile...</p>;
+  if (isPending) return <Spinner label="Loading profile..." />;
 
   if (error) {
     const noProfile =

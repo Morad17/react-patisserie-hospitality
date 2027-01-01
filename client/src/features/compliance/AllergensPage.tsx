@@ -15,6 +15,7 @@ import { useMe } from "../auth/useMe";
 import formStyles from "../staff/Staff.module.scss";
 import styles from "./Compliance.module.scss";
 import type { Product } from "./complianceApi";
+import { Spinner } from "../../components/Spinner";
 
 const queryKey = ["products"];
 
@@ -95,7 +96,7 @@ export function AllergensPage() {
         ))}
       </fieldset>
 
-      {isPending && <p>Loading products...</p>}
+      {isPending && <Spinner label="Loading products..." />}
       {error && <p role="alert">{error.message}</p>}
 
       {products && (

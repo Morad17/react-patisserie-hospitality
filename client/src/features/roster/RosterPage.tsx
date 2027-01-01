@@ -25,6 +25,7 @@ import type { Editing, Shift } from "./rosterApi";
 import { RosterGrid } from "./RosterGrid";
 import { ShiftDialog } from "./ShiftDialog";
 import { SwapRequestsPanel } from "./SwapRequestsPanel";
+import { Spinner } from "../../components/Spinner";
 
 const hoursFormat = new Intl.NumberFormat("en-AU", {
   maximumFractionDigits: 2,
@@ -287,7 +288,7 @@ export function RosterPage() {
       </p>
 
       {roster.isPending ? (
-        <p>Loading roster...</p>
+        <Spinner label="Loading roster..." />
       ) : (
         <RosterGrid
           days={days}

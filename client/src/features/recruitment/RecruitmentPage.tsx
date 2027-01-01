@@ -21,6 +21,7 @@ import { InviteLinkPanel } from "../staff/InviteLinkPanel";
 import formStyles from "../staff/Staff.module.scss";
 import styles from "./Recruitment.module.scss";
 import type { Application, MoveResult, Opening } from "./recruitmentApi";
+import { Spinner } from "../../components/Spinner";
 
 const dateFormat = new Intl.DateTimeFormat("en-AU", { dateStyle: "medium" });
 
@@ -119,7 +120,7 @@ export function RecruitmentPage() {
 
       <h2 className={styles.sectionTitle}>Candidates</h2>
       {applications.isPending ? (
-        <p>Loading candidates...</p>
+        <Spinner label="Loading candidates..." />
       ) : (
         <div className={styles.boardWrapper}>
           <div className={styles.board}>

@@ -18,6 +18,7 @@ import { useMe } from "../auth/useMe";
 import formStyles from "../staff/Staff.module.scss";
 import styles from "./Compliance.module.scss";
 import { formatDate, type DailyChecks } from "./complianceApi";
+import { Spinner } from "../../components/Spinner";
 
 const timeFormat = new Intl.DateTimeFormat("en-AU", {
   hour: "numeric",
@@ -76,7 +77,7 @@ export function DailyChecksPage() {
         </p>
       )}
 
-      {isPending && <p>Loading checks...</p>}
+      {isPending && <Spinner label="Loading checks..." />}
       {error && <p role="alert">{error.message}</p>}
 
       {checks && (

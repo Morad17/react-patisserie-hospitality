@@ -5,6 +5,7 @@ import { api } from "../../lib/api";
 import { PublicHeader } from "./PublicHeader";
 import styles from "./Recruitment.module.scss";
 import type { PublicJob } from "./recruitmentApi";
+import { Spinner } from "../../components/Spinner";
 
 // Public: every open role across the group
 export function CareersPage() {
@@ -23,7 +24,7 @@ export function CareersPage() {
           pastry and looking after people, we'd love to hear from you.
         </p>
 
-        {isPending && <p>Loading open roles...</p>}
+        {isPending && <Spinner label="Loading open roles..." />}
         {error && <p role="alert">{error.message}</p>}
         {jobs?.length === 0 && <p>We don't have any open roles right now. Check back soon.</p>}
 

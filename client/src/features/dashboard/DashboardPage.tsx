@@ -15,6 +15,7 @@ import { BackButton } from "../../components/BackButton";
 import { api } from "../../lib/api";
 import { addDays, currentWeek, formatDay } from "../roster/dates";
 import styles from "./Dashboard.module.scss";
+import { Spinner } from "../../components/Spinner";
 
 type WeekFigures = { week: string; hours: number; wageCost: number; sales: number; labourPercent: number };
 
@@ -76,7 +77,7 @@ export function DashboardPage() {
         )}
       </div>
 
-      {isPending && <p>Loading dashboard...</p>}
+      {isPending && <Spinner label="Loading dashboard..." />}
       {error && <p role="alert">{error.message}</p>}
       {data && <DashboardContent data={data} />}
     </>

@@ -3,6 +3,7 @@ import type { OnboardingItemKey } from "@velvet-cakes/shared";
 import { api } from "../../lib/api";
 import styles from "./Staff.module.scss";
 import type { StaffProfile } from "./staffApi";
+import { Spinner } from "../../components/Spinner";
 
 type ChecklistItem = {
   key: OnboardingItemKey;
@@ -73,7 +74,7 @@ export function OnboardingChecklist({ profile, canEdit }: Props) {
     },
   });
 
-  if (isPending) return <p>Loading checklist...</p>;
+  if (isPending) return <Spinner label="Loading checklist..." />;
   if (error) return <p role="alert">{error.message}</p>;
 
   const doneCount = items.filter((item) => item.done).length;

@@ -15,6 +15,7 @@
     "@tanstack/react-query": "^5.108.9",
     "@velvet-cakes/shared": "^1.0.0",
     "better-auth": "^1.7.30",
+    "lucide-react": "^1.98.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-hook-form": "^7.94.0",

@@ -10,6 +10,7 @@ import { api } from "../../lib/api";
 import { canManageVenue, useMe } from "../auth/useMe";
 import styles from "./Staff.module.scss";
 import type { StaffProfile } from "./staffApi";
+import { Spinner } from "../../components/Spinner";
 
 export function StaffListPage() {
   const { venueId = "" } = useParams();
@@ -27,7 +28,7 @@ export function StaffListPage() {
     queryFn: () => api<StaffProfile[]>(`/venues/${venueId}/staff`),
   });
 
-  if (isPending) return <p>Loading staff...</p>;
+  if (isPending) return <Spinner label="Loading staff..." />;
 
   if (error) {
     return (

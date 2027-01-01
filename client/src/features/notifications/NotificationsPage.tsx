@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { api } from "../../lib/api";
 import styles from "./NotificationsPage.module.scss";
 import { useNotifications } from "./useNotifications";
+import { Spinner } from "../../components/Spinner";
 
 const dateFormat = new Intl.DateTimeFormat("en-AU", {
   dateStyle: "medium",
@@ -20,7 +21,7 @@ export function NotificationsPage() {
       queryClient.invalidateQueries({ queryKey: ["notifications"] }),
   });
 
-  if (isPending) return <p>Loading notifications...</p>;
+  if (isPending) return <Spinner label="Loading notifications..." />;
   if (error) return <p role="alert">{error.message}</p>;
 
   return (

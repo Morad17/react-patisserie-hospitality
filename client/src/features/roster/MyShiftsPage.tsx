@@ -5,6 +5,7 @@ import { addDays, formatDay, perthDate, perthTime } from "./dates";
 import { SwapRequest } from "./SwapRequest";
 import { Unavailability } from "./Unavailability";
 import styles from "./MyShifts.module.scss";
+import { Spinner } from "../../components/Spinner";
 
 type MyShift = {
   id: string;
@@ -29,7 +30,7 @@ export function MyShiftsPage() {
     queryFn: () => api<MyShift[]>("/me/shifts"),
   });
 
-  if (isPending) return <p>Loading your shifts...</p>;
+  if (isPending) return <Spinner label="Loading your shifts..." />;
   if (error) return <p role="alert">{error.message}</p>;
 
   const today = perthDate(new Date());

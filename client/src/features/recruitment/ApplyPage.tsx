@@ -16,6 +16,7 @@ import formStyles from "../staff/Staff.module.scss";
 import { PublicHeader } from "./PublicHeader";
 import styles from "./Recruitment.module.scss";
 import type { PublicJob } from "./recruitmentApi";
+import { Spinner } from "../../components/Spinner";
 
 // Public: the application form for one job
 export function ApplyPage() {
@@ -80,7 +81,7 @@ export function ApplyPage() {
           ← All open roles
         </Link>
 
-        {job.isPending && <p>Loading...</p>}
+        {job.isPending && <Spinner label="Loading..." />}
         {job.error && <p role="alert">{job.error.message}</p>}
 
         {job.data && (
