@@ -5,7 +5,7 @@ import {
 } from "@velvet-cakes/shared";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "react-router";
-import { BackButton } from "../../components/BackButton";
+import { BackButton, TitleRow } from "../../components/BackButton";
 import { api } from "../../lib/api";
 import { canManageVenue, useMe } from "../auth/useMe";
 import styles from "./Staff.module.scss";
@@ -41,9 +41,11 @@ export function StaffListPage() {
 
   return (
     <>
-      <BackButton />
       <div className={styles.titleRow}>
-        <h1 className={styles.title}>{venueName ?? "Venue"} staff</h1>
+        <TitleRow>
+          <BackButton />
+          <h1 className={styles.title}>{venueName ?? "Venue"} staff</h1>
+        </TitleRow>
         {canManageVenue(me, venueId) && (
           <Link
             to={`/venues/${venueId}/staff/new`}

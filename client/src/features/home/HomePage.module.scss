@@ -1,62 +1,148 @@
 @use "../../styles/variables" as *;
 
+// Venues on the left, map on the right; stacked on narrow screens
+.page {
+  display: grid;
+  // The list gets about two thirds of the width and the map a third, at any screen size
+  grid-template-columns: minmax(0, 2fr) minmax(320px, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+
+  @media (max-width: 1100px) {
+    grid-template-columns: 1fr;
+  }
+}
+
 .title {
   margin: 0 0 1rem;
   color: $velvet;
 }
 
+.subtitle {
+  margin: 0 0 0.75rem;
+  font-size: 1.125rem;
+}
+
 .venues {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 1rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+// Photo on the left, details on the right, like the design
 .card {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: 200px 1fr;
   overflow: hidden; // keeps the photo inside the rounded corners
   background: $white;
   border: 1px solid $border;
   border-radius: $radius;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s;
+
+  &:hover { border-color: $muted; }
+
+  &[data-selected] {
+    border-color: $velvet;
+    box-shadow: 0 0 0 2px $velvet; // a thicker outline without shifting the layout
+  }
+
+  @media (max-width: 520px) {
+    grid-template-columns: 1fr;
+  }
 }
 
 // Used for both the <img> and the fallback panel when there's no photo yet
 .photo {
   display: block;
   width: 100%;
-  aspect-ratio: 16 / 9;
+  height: 100%;
+  min-height: 130px;
   object-fit: cover; // crops any photo to fill the box without stretching
   background: linear-gradient(135deg, #f3e3e8, $cream);
 }
 
 .body {
-  display: grid;
-  gap: 0.75rem;
-  padding: 1rem;
-}
-
-.heading {
-  display: grid;
-}
-
-.role {
-  color: $muted;
-  text-transform: capitalize;
-}
-
-.links {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.375rem;
+  padding: 1rem 1.25rem;
+}
 
-  a {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.375rem;
-    color: $velvet;
-    font-weight: 600;
+// The venue name, as a button so the selection works by keyboard too
+.select {
+  padding: 0;
+  color: $ink;
+  font: inherit;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  text-align: left;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.meta {
+  margin: 0;
+  color: $muted;
+  font-size: 0.875rem;
+}
+
+.role { text-transform: capitalize; }
+
+// Stays in view while the venue list scrolls
+.mapPanel {
+  position: sticky;
+  top: 5rem; // just below the sticky top bar
+  height: calc(100vh - 6.5rem);
+
+  @media (max-width: 1100px) {
+    position: static;
+    height: 320px;
+  }
+}
+
+.week { margin-top: 2rem; }
+
+.more {
+  display: inline-block;
+  margin-top: 0.75rem;
+  color: $velvet;
+  font-weight: 600;
+}
+
+// Large screens: a grid of tall cards, a big square photo on top and a small text area
+// underneath. Smaller screens keep the horizontal cards above.
+@media (min-width: 1100px) {
+  .venues {
+    // auto-fit (not auto-fill) drops the empty columns, so the cards stretch to fill the row
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  }
+
+  .card {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+
+  .photo {
+    height: auto;
+    aspect-ratio: 1 / 1;
+    max-height: 340px; // a manager with one wide card gets a banner, not a giant square
+  }
+
+  .body {
+    gap: 0.125rem;
+    padding: 0.625rem 0.75rem;
+  }
+
+  .select {
+    font-size: 0.9375rem;
+  }
+
+  .meta {
+    font-size: 0.8125rem;
   }
 }

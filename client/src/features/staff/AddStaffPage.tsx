@@ -3,7 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { newStaffSchema, type NewStaff } from "@velvet-cakes/shared";
 import { FormProvider, useForm } from "react-hook-form";
 import { Link, useParams } from "react-router";
-import { BackButton } from "../../components/BackButton";
+import { BackButton, TitleRow } from "../../components/BackButton";
 import { ApiError, api } from "../../lib/api";
 import { useMe } from "../auth/useMe";
 import { InviteLinkPanel } from "./InviteLinkPanel";
@@ -88,10 +88,12 @@ export function AddStaffPage() {
 
   return (
     <>
-      <BackButton fallback={`/venues/${venueId}/staff`} />
-      <h1 className={styles.title}>
-        Add staff{venueName ? ` to ${venueName}` : ""}
-      </h1>
+      <TitleRow>
+        <BackButton fallback={`/venues/${venueId}/staff`} />
+        <h1 className={styles.title}>
+          Add staff{venueName ? ` to ${venueName}` : ""}
+        </h1>
+      </TitleRow>
 
       <section className={styles.card}>
         <FormProvider {...form}>

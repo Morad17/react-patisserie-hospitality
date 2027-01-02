@@ -14,7 +14,7 @@ import {
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link, useParams } from "react-router";
-import { BackButton } from "../../components/BackButton";
+import { BackButton, TitleRow } from "../../components/BackButton";
 import { api } from "../../lib/api";
 import { useMe } from "../auth/useMe";
 import { InviteLinkPanel } from "../staff/InviteLinkPanel";
@@ -99,8 +99,10 @@ export function RecruitmentPage() {
 
   return (
     <>
-      <BackButton fallback="/" />
-      <h1 className={styles.title}>Recruitment{venueName ? `: ${venueName}` : ""}</h1>
+      <TitleRow>
+        <BackButton fallback="/" />
+        <h1 className={styles.title}>Recruitment{venueName ? `: ${venueName}` : ""}</h1>
+      </TitleRow>
       <p className={styles.muted}>
         Open roles appear on the public <Link to="/careers">careers page</Link>.
       </p>

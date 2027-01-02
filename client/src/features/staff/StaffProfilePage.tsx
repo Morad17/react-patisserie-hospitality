@@ -7,7 +7,7 @@ import { PendingInvite } from "./PendingInvite";
 import { WorkDetailsForm } from "./WorkDetailsForm";
 import { ContactDetailsForm } from "./ContactDetailsForm";
 import styles from "./Staff.module.scss";
-import { BackButton } from "../../components/BackButton";
+import { BackButton, TitleRow } from "../../components/BackButton";
 import { OnboardingChecklist } from "./OnboardingChecklist";
 import { CertificatesSection } from "../compliance/CertificatesSection";
 
@@ -48,8 +48,10 @@ export function StaffProfilePage() {
 
   return (
     <>
-      <BackButton />
-      <h1 className={styles.title}>{profile.user.name}</h1>
+      <TitleRow>
+        <BackButton />
+        <h1 className={styles.title}>{profile.user.name}</h1>
+      </TitleRow>
       {!profile.hasPassword && canEdit && (
         <section className={styles.card} aria-labelledby="invite-heading">
           <h2 id="invite-heading">Invite pending</h2>

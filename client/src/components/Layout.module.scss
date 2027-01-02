@@ -1,72 +1,234 @@
 @use "../styles/variables" as *;
 
-.header {
+// Sidebar on the left, page on the right. Below 900px the sidebar becomes a bar on top.
+.shell {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr; // room for the icon-only sidebar
+  min-height: 100vh;
+
+  @media (max-width: 900px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+// Icons only until you hover (or tab into it with the keyboard; a mouse click sets focus but not :focus-visible, so it closes again), then it slides open over the page.
+// The grid column stays 4.5rem, so the page never jumps when it opens.
+.sidebar {
+  position: sticky;
+  top: 0;
+  z-index: 20; // above the sticky top bar
+  width: 4.5rem;
+  overflow: clip; // clips without being scrollable, so focusing a link can't shift it sideways
+  transition: width 0.2s ease, box-shadow 0.2s ease;
+
+  &:hover,
+  &:has(:focus-visible) {
+    width: 15rem;
+    box-shadow: 4px 0 16px rgb(0 0 0 / 10%);
+  }
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem 1.5rem;
-  padding: 0.75rem 1rem;
+  flex-direction: column;
+  gap: 1.25rem;
+  height: 100vh;
+  padding: 1.25rem 0.75rem;
   background: $white;
-  border-bottom: 1px solid $border;
+  border-right: 1px solid $border;
+
+  @media (max-width: 900px) {
+    position: static;
+    width: auto;
+    height: auto;
+    border-right: none;
+    border-bottom: 1px solid $border;
+  }
+}
+
+// Link text in the sidebar: hidden while it's narrow, fades in as it opens
+.sidebar .text {
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.sidebar:hover .text,
+.sidebar:has(:focus-visible) .text,
+.sidebar:hover .section,
+.sidebar:has(:focus-visible) .section {
+  opacity: 1;
+}
+
+// Touch screens have no hover, so the stacked mobile bar always shows its text
+@media (max-width: 900px) {
+  .sidebar .text,
+  .sidebar .section {
+    opacity: 1;
+  }
 }
 
 .brand {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0 0.5rem;
   color: $velvet;
   font-weight: 700;
-  font-size: 1.125rem;
   text-decoration: none;
+}
+
+.logo {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  color: $white;
+  font-size: 0.75rem;
+  background: $velvet;
+  border-radius: $radius;
 }
 
 .nav {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.25rem;
+  flex-direction: column;
+  gap: 0.125rem;
+
+  @media (max-width: 900px) {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
 
   a,
   button {
-    display: inline-flex;
+    display: flex;
     align-items: center;
-    gap: 0.375rem;
-    padding: 0.375rem 0.75rem;
-    border: 1px solid transparent;
-    border-radius: $radius;
-    background: none;
+    gap: 0.625rem;
+    padding: 0.5rem 0.75rem;
     color: $ink;
+    text-align: left;
     text-decoration: none;
+    background: none;
+    border: none;
+    border-left: 3px solid transparent;
+    border-radius: 0 $radius $radius 0;
     cursor: pointer;
 
+    white-space: nowrap;
+
     &:hover {
-      background: $cream;
+      color: $velvet;
+      background: #f6e8ed;
     }
+
+    svg { flex-shrink: 0; } // icons never squash while the sidebar animates
   }
 
   // NavLink adds this class to the link for the page you're on
   a:global(.active) {
     color: $velvet;
     font-weight: 600;
+    background: #f6e8ed;
+    border-left-color: $velvet;
+  }
+}
+
+.section {
+  opacity: 0;
+  white-space: nowrap;
+  transition: opacity 0.15s ease;
+  margin: 0 0 0.25rem;
+  padding: 0 0.75rem;
+  color: $muted;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+
+  @media (max-width: 900px) {
+    width: 100%;
+  }
+}
+
+// Pushes log out to the bottom of the sidebar, as in the design
+.account {
+  margin-top: auto;
+}
+
+.logOut {
+  overflow: hidden;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  color: $velvet;
+  background: none;
+  border: 1px solid $velvet;
+  border-radius: $radius;
+  cursor: pointer;
+
+  &:hover { background: $cream; }
+}
+
+.content {
+  min-width: 0; // lets wide content like the roster scroll instead of stretching the grid
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  justify-content: center; // the nav sits in the top middle
+  padding: 0.625rem 1rem;
+  background: $white;
+  border-bottom: 1px solid $border;
+}
+
+.topnav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem;
+
+  a {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.875rem;
+    color: $ink;
+    text-decoration: none;
+    border-radius: $radius;
+
+    &:hover { background: $cream; }
   }
 
-  button {
-    border-color: $velvet;
+  a:global(.active) {
     color: $velvet;
+    font-weight: 600;
+    background: #f6e8ed;
   }
+}
+
+// The unread count sits on the bell's top-right corner
+.bell .badge {
+  position: absolute;
+  top: 0;
+  right: 0;
 }
 
 .badge {
-  min-width: 1.25rem;
-  padding: 0 0.375rem;
-  border-radius: 999px;
-  background: $velvet;
+  min-width: 1.125rem;
+  padding: 0 0.3rem;
   color: $white;
-  font-size: 0.75rem;
+  font-size: 0.6875rem;
   font-weight: 700;
+  line-height: 1.125rem;
   text-align: center;
+  background: $velvet;
+  border-radius: 999px;
 }
 
 .main {
-  max-width: 900px;
-  margin: 0 auto;
-  padding: 1.5rem 1rem;
+  padding: 1.5rem;
 }

@@ -9,7 +9,7 @@ import {
 } from "@velvet-cakes/shared";
 import { useState } from "react";
 import { useParams, useSearchParams } from "react-router";
-import { BackButton } from "../../components/BackButton";
+import { BackButton, TitleRow } from "../../components/BackButton";
 import { api } from "../../lib/api";
 import { useMe } from "../auth/useMe";
 import type { StaffProfile } from "../staff/staffApi";
@@ -172,10 +172,12 @@ export function RosterPage() {
 
   return (
     <>
-      <BackButton fallback="/" />
-      <h1 className={styles.title}>
-        Roster{venueName ? `: ${venueName}` : ""}
-      </h1>
+      <TitleRow>
+        <BackButton fallback="/" />
+        <h1 className={styles.title}>
+          Roster{venueName ? `: ${venueName}` : ""}
+        </h1>
+      </TitleRow>
 
       <div className={styles.toolbar}>
         <button type="button" onClick={() => goToWeek(addDays(week, -7))}>

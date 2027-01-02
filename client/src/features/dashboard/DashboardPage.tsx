@@ -11,23 +11,13 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { BackButton } from "../../components/BackButton";
+import { BackButton, TitleRow } from "../../components/BackButton";
 import { api } from "../../lib/api";
 import { addDays, currentWeek, formatDay } from "../roster/dates";
+import { money, type Dashboard } from "./dashboardApi";
 import styles from "./Dashboard.module.scss";
 import { Spinner } from "../../components/Spinner";
 
-type WeekFigures = { week: string; hours: number; wageCost: number; sales: number; labourPercent: number };
-
-type VenueDashboard = {
-  venue: { id: string; name: string; type: "PATISSERIE" | "KIOSK" };
-  weeks: WeekFigures[];
-  compliance: { expired: number; expiring: number; noFoodSafety: number };
-  today: { checksDone: number; checksTotal: number; temperaturesLogged: number; temperaturesOutOfRange: number };
-  recruitment: { openRoles: number; activeApplicants: number };
-};
-
-type Dashboard = { week: string; weeks: string[]; venues: VenueDashboard[] };
 
 // Colour follows the venue, so a venue keeps its colour however many venues you can see
 const venueColours: Record<string, string> = {
@@ -37,7 +27,6 @@ const venueColours: Record<string, string> = {
   "Velvet & Cakes Subiaco": "#f2a600",
 };
 
-const money = new Intl.NumberFormat("en-AU", { style: "currency", currency: "AUD", maximumFractionDigits: 0 });
 const shortName = (name: string) => name.replace("Velvet & Cakes ", "");
 const shortDate = (date: string) =>
   new Date(`${date}T00:00:00Z`).toLocaleDateString("en-AU", { day: "numeric", month: "short", timeZone: "UTC" });
@@ -54,9 +43,11 @@ export function DashboardPage() {
 
   return (
     <>
-      <BackButton fallback="/" />
       <div className={styles.heading}>
-        <h1 className={styles.title}>Dashboard</h1>
+        <TitleRow>
+          <BackButton fallback="/" />
+          <h1 className={styles.title}>Dashboard</h1>
+        </TitleRow>
         <a className={styles.export} href={`/api/dashboard/export.csv?week=${week}`} download>
           Export CSV
         </a>
@@ -86,14 +77,6 @@ export function DashboardPage() {
 
 function DashboardContent({ data }: { data: Dashboard }) {
   const thisWeek = data.venues.map((row) => ({ venue: row.venue, figures: row.weeks.at(-1)! }));
-  const totals = thisWeek.reduce(
-    (sum, { figures }) => ({
-      hours: sum.hours + figures.hours,
-      wageCost: sum.wageCost + figures.wageCost,
-      sales: sum.sales + figures.sales,
-    }),
-    { hours: 0, wageCost: 0, sales: 0 },
-  );
 
   // Recharts wants one object per x value: { week, Subiaco: 4200, Belmont: 2100, ... }
   const chartRows = (measure: "wageCost" | "labourPercent") =>
@@ -106,16 +89,6 @@ function DashboardContent({ data }: { data: Dashboard }) {
 
   return (
     <>
-      <section aria-label="This week" className={styles.tiles}>
-        <Tile label="Rostered hours" value={totals.hours.toFixed(1)} />
-        <Tile label="Estimated wage cost" value={money.format(totals.wageCost)} />
-        <Tile label="Mock sales (demo data)" value={money.format(totals.sales)} />
-        <Tile
-          label="Labour % of sales"
-          value={totals.sales ? `${((totals.wageCost / totals.sales) * 100).toFixed(1)}%` : "-"}
-        />
-      </section>
-
       <div className={styles.charts}>
         <ChartCard title="Wage cost per week">
           <LineChart data={chartRows("wageCost")} margin={{ top: 8, right: 16, bottom: 0, left: 8 }}>
@@ -237,15 +210,6 @@ function DashboardContent({ data }: { data: Dashboard }) {
         </table>
       </div>
     </>
-  );
-}
-
-function Tile({ label, value }: { label: string; value: string }) {
-  return (
-    <div className={styles.tile}>
-      <span className={styles.tileLabel}>{label}</span>
-      <span className={styles.tileValue}>{value}</span>
-    </div>
   );
 }
 

@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { jobRoleLabels, shiftHours, type JobRole } from "@velvet-cakes/shared";
 import { api } from "../../lib/api";
+import { useMe } from "../auth/useMe";
 import { addDays, formatDay, perthDate, perthTime } from "./dates";
 import { SwapRequest } from "./SwapRequest";
 import { Unavailability } from "./Unavailability";
@@ -21,6 +22,10 @@ const hoursFormat = new Intl.NumberFormat("en-AU", {
 });
 
 export function MyShiftsPage() {
+  const { data: me } = useMe();
+  // Managers build the roster, so they change their own shifts there instead of asking to swap
+  const isManager = me?.memberships.some(({ role }) => role !== "STAFF") ?? false;
+
   const {
     data: shifts,
     isPending,
@@ -56,8 +61,10 @@ export function MyShiftsPage() {
 
       {shifts.length === 0 ? (
         <p className={styles.empty}>
-          You have no published shifts in the next four weeks. You'll get a
-          notification when your manager publishes the roster.
+          You have no published shifts in the next four weeks.{" "}
+          {isManager
+            ? "Add yourself to the roster to change your schedule."
+            : "You'll get a notification when your manager publishes the roster."}
         </p>
       ) : (
         <>
@@ -97,7 +104,7 @@ export function MyShiftsPage() {
                     </p>
                     <p>{jobRoleLabels[shift.role]}</p>
                     <p className={styles.venue}>{shift.venue.name}</p>
-                    <SwapRequest shiftId={shift.id} pending={shift.swapRequests[0]} />
+                    {!isManager && <SwapRequest shiftId={shift.id} pending={shift.swapRequests[0]} />}
                   </li>
                 ))}
               </ul>
@@ -106,7 +113,7 @@ export function MyShiftsPage() {
         </>
       )}
 
-      <Unavailability />
+      <Unavailability isManager={isManager} />
     </div>
   );
 }

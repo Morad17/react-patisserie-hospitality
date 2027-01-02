@@ -1,60 +1,103 @@
-import {
-  CalendarDays,
-  ClipboardCheck,
-  ShieldCheck,
-  UserPlus,
-  Users,
-  type LucideIcon,
-} from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link } from "react-router";
+import { Spinner } from "../../components/Spinner";
+import { api } from "../../lib/api";
 import { useMe } from "../auth/useMe";
+import type { Dashboard } from "../dashboard/dashboardApi";
+import { WeekTiles } from "../dashboard/WeekTiles";
+import { currentWeek, formatDay } from "../roster/dates";
+import { useActiveVenue } from "../venues/ActiveVenueContext";
+import { VenueMap } from "../venues/VenueMap";
+import { getVenueInfo, shortVenueName, venueImage } from "../venues/venueInfo";
 import styles from "./HomePage.module.scss";
-
-// "Velvet & Cakes Mount Lawley" -> "/images/venues/mount-lawley.jpg"
-// Drop photos with these names into client/public/images/venues/
-function venueImage(name: string) {
-  const slug = name.replace("Velvet & Cakes ", "").toLowerCase().replace(/\s+/g, "-");
-  return `/images/venues/${slug}.jpg`;
-}
 
 export function HomePage() {
   const { data: me } = useMe();
+  const { active, setActiveId } = useActiveVenue();
 
   if (!me) return null;
 
+  const info = active && getVenueInfo(active.venue.name);
+
   return (
-    <>
-      <h1 className={styles.title}>Hello, {me.name}</h1>
+    <div className={styles.page}>
+      <div className={styles.list}>
+        <h1 className={styles.title}>Hello, {me.name}</h1>
+        <h2 className={styles.subtitle}>Your venues</h2>
 
-      <h2>Your venues</h2>
-      <ul className={styles.venues}>
-        {me.memberships.map(({ role, venue }) => (
-          <li key={venue.id} className={styles.card}>
-            <VenuePhoto name={venue.name} />
+        <ul className={styles.venues}>
+          {me.memberships.map(({ role, venue }) => {
+            const selected = venue.id === active?.venue.id;
+            const venueInfo = getVenueInfo(venue.name);
 
-            <div className={styles.body}>
-              <div className={styles.heading}>
-                <strong>{venue.name}</strong>
-                <span className={styles.role}>{role.toLowerCase()}</span>
-              </div>
+            return (
+              <li
+                key={venue.id}
+                className={styles.card}
+                data-selected={selected || undefined}
+                // Clicking anywhere on the card selects it; keyboard users use the button below
+                onClick={() => setActiveId(venue.id)}
+              >
+                <VenuePhoto name={venue.name} />
 
-              <div className={styles.links}>
-                <IconLink to={`/venues/${venue.id}/checks`} icon={ClipboardCheck} label="Daily checks" />
-                {role !== "STAFF" && (
-                  <>
-                    <IconLink to={`/venues/${venue.id}/roster`} icon={CalendarDays} label="Roster" />
-                    <IconLink to={`/venues/${venue.id}/staff`} icon={Users} label="View staff" />
-                    <IconLink to={`/venues/${venue.id}/compliance`} icon={ShieldCheck} label="Compliance" />
-                    <IconLink to={`/venues/${venue.id}/recruitment`} icon={UserPlus} label="Recruitment" />
-                  </>
-                )}
-              </div>
-            </div>
-          </li>
-        ))}
-      </ul>
-    </>
+                <div className={styles.body}>
+                  <button
+                    type="button"
+                    className={styles.select}
+                    aria-pressed={selected}
+                    onClick={() => setActiveId(venue.id)}
+                  >
+                    {venue.name}
+                  </button>
+                  <p className={styles.meta}>
+                    {venueInfo && `${venueInfo.type} · ${venueInfo.suburb}, WA · `}
+                    <span className={styles.role}>{role.toLowerCase()}</span>
+                  </p>
+
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+
+        {active && active.role !== "STAFF" && (
+          <VenueWeek venueId={active.venue.id} venueName={active.venue.name} />
+        )}
+      </div>
+
+      {active && info && (
+        <aside className={styles.mapPanel} aria-label="Venue location">
+          <VenueMap lat={info.lat} lon={info.lon} label={shortVenueName(active.venue.name)} />
+        </aside>
+      )}
+    </div>
+  );
+}
+
+// This week's figures for the selected venue. The dashboard query is cached, so switching
+// venues is instant after the first load.
+function VenueWeek({ venueId, venueName }: { venueId: string; venueName: string }) {
+  const week = currentWeek();
+  const { data, isPending, error } = useQuery({
+    queryKey: ["dashboard", week],
+    queryFn: () => api<Dashboard>(`/dashboard?week=${week}`),
+  });
+
+  const figures = data?.venues.find((row) => row.venue.id === venueId)?.weeks.at(-1);
+
+  return (
+    <section className={styles.week} aria-labelledby="venue-week-heading">
+      <h2 id="venue-week-heading" className={styles.subtitle}>
+        {shortVenueName(venueName)}: week of {formatDay(week)}
+      </h2>
+      {isPending && <Spinner label="Loading this week..." />}
+      {error && <p role="alert">{error.message}</p>}
+      {figures && <WeekTiles figures={figures} />}
+      <Link to="/dashboard" className={styles.more}>
+        See the full dashboard
+      </Link>
+    </section>
   );
 }
 
@@ -68,19 +111,9 @@ function VenuePhoto({ name }: { name: string }) {
     <img
       className={styles.photo}
       src={venueImage(name)}
-      alt="" // decorative: the venue name is right below it
+      alt="" // decorative: the venue name is right beside it
       loading="lazy"
       onError={() => setFailed(true)}
     />
-  );
-}
-
-// The icon is decorative (aria-hidden), so screen readers just read the link text
-function IconLink({ to, icon: Icon, label }: { to: string; icon: LucideIcon; label: string }) {
-  return (
-    <Link to={to}>
-      <Icon size={18} aria-hidden />
-      {label}
-    </Link>
   );
 }

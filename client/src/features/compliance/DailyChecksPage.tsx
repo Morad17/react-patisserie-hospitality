@@ -12,7 +12,7 @@ import {
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useParams } from "react-router";
-import { BackButton } from "../../components/BackButton";
+import { BackButton, TitleRow } from "../../components/BackButton";
 import { api } from "../../lib/api";
 import { useMe } from "../auth/useMe";
 import formStyles from "../staff/Staff.module.scss";
@@ -52,8 +52,10 @@ export function DailyChecksPage() {
 
   return (
     <>
-      <BackButton fallback="/" />
-      <h1 className={styles.title}>Daily checks{venueName ? `: ${venueName}` : ""}</h1>
+      <TitleRow>
+        <BackButton fallback="/" />
+        <h1 className={styles.title}>Daily checks{venueName ? `: ${venueName}` : ""}</h1>
+      </TitleRow>
 
       <div className={styles.dateBar}>
         <label htmlFor="checks-date">Day</label>

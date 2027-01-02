@@ -1,3 +1,5 @@
+import { ArrowLeft } from "lucide-react";
+import type { ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router";
 import styles from "./BackButton.module.scss";
 
@@ -22,8 +24,14 @@ export function BackButton({ fallback = "/" }: Props) {
   }
 
   return (
-    <button type="button" className={styles.back} onClick={goBack}>
-      <span aria-hidden="true">←</span> Back
+    // Icon only, so aria-label gives it a name for screen readers
+    <button type="button" className={styles.back} onClick={goBack} aria-label="Back">
+      <ArrowLeft size={22} aria-hidden />
     </button>
   );
+}
+
+// Puts the back button and the page title on one row: <TitleRow><BackButton /><h1>...</h1></TitleRow>
+export function TitleRow({ children }: { children: ReactNode }) {
+  return <div className={styles.titleRow}>{children}</div>;
 }

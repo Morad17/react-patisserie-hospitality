@@ -36,34 +36,6 @@
   }
 }
 
-.tiles {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 1rem;
-  margin-bottom: 1.5rem;
-}
-
-.tile {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  padding: 1rem;
-  background: $white;
-  border: 1px solid $border;
-  border-radius: $radius;
-}
-
-.tileLabel {
-  color: $muted;
-  font-size: 0.875rem;
-}
-
-.tileValue {
-  color: $ink;
-  font-size: 1.75rem;
-  font-weight: 600;
-}
-
 .charts {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));

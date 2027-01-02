@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { certificateTypeLabels, certificateTypes, type CertificateStatus } from "@velvet-cakes/shared";
 import { Link, useParams } from "react-router";
-import { BackButton } from "../../components/BackButton";
+import { BackButton, TitleRow } from "../../components/BackButton";
 import { api } from "../../lib/api";
 import { useMe } from "../auth/useMe";
 import styles from "./Compliance.module.scss";
@@ -36,8 +36,10 @@ export function CompliancePage() {
 
   return (
     <>
-      <BackButton fallback="/" />
-      <h1 className={styles.title}>Compliance{venueName ? `: ${venueName}` : ""}</h1>
+      <TitleRow>
+        <BackButton fallback="/" />
+        <h1 className={styles.title}>Compliance{venueName ? `: ${venueName}` : ""}</h1>
+      </TitleRow>
 
       <div className={styles.links}>
         <Link to={`/venues/${venueId}/checks`}>Daily checks</Link>

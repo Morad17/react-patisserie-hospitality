@@ -9,7 +9,7 @@ import {
 } from "@velvet-cakes/shared";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { BackButton } from "../../components/BackButton";
+import { BackButton, TitleRow } from "../../components/BackButton";
 import { api } from "../../lib/api";
 import { useMe } from "../auth/useMe";
 import formStyles from "../staff/Staff.module.scss";
@@ -69,8 +69,10 @@ export function AllergensPage() {
 
   return (
     <>
-      <BackButton fallback="/" />
-      <h1 className={styles.title}>Allergen register</h1>
+      <TitleRow>
+        <BackButton fallback="/" />
+        <h1 className={styles.title}>Allergen register</h1>
+      </TitleRow>
       <p className={styles.muted}>
         The same products are sold at every venue. Always check the label before answering a
         customer.

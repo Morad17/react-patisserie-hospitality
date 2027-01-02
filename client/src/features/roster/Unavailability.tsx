@@ -12,7 +12,8 @@ import styles from "./MyShifts.module.scss";
 
 type DayOff = { id: string; date: string; reason: string | null };
 
-export function Unavailability() {
+// Managers write the roster themselves, so they get a reminder instead of a warning
+export function Unavailability({ isManager = false }: { isManager?: boolean }) {
   const queryClient = useQueryClient();
   const queryKey = ["unavailability"];
   const today = perthDate(new Date());
@@ -54,7 +55,9 @@ export function Unavailability() {
     >
       <h2 id="unavailability-heading">Days I can't work</h2>
       <p className={styles.summary}>
-        Your manager will see a warning if you're rostered on these days.
+        {isManager
+          ? "Change your schedule on the roster to keep these days free."
+          : "Your manager will see a warning if you're rostered on these days."}
       </p>
 
       {error && <p role="alert">{error.message}</p>}
